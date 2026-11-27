@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>편지 우체국 대모험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 신나는 오락실 + 동네 우체국, 4학년 눈높이, 시간 압박 없이 천천히
+   IDEA: 입체 우체국 창구 — 두툼한 3D 카드와 키캡 버튼, 기울어진 편지 책상, 빙글 도는 우체통
+   PICTURE: 3D 우체통, 떠다니는 입체 편지 봉투, 원근 바닥, 쾅 떨어지는 3D 도장
+   COLOUR and TYPE: 하늘색 바탕 + 우체통 빨강 + 노랑 반짝, Jua 제목 / Gowun Dodum 본문
+   LAYOUT: 상단 상태바, 가로 화면 좌우 2단 / 세로 화면 위아래 */
+:root{color-scheme:light dark;
+--bg:light-dark(#bfe6ff,#0f2547);--bg2:light-dark(#e4f4ff,#17345f);
+--ink:light-dark(#14213d,#f2f6ff);--soft:light-dark(#4a5a78,#b9c6e0);
+--red:#e63b2e;--red2:#b8241a;--yel:#ffd23f;--grn:#21b26b;--blue:#2f6fde;--paper:#fffdf6;--paperInk:#1d2433;
+--card:light-dark(#ffffff,#22406e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,light-dark(#e6f6ff,#1b3b6b),var(--bg) 60%);background-attachment:fixed;color:var(--ink);font:18px/1.5 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.floor{position:fixed;left:-50%;right:-50%;bottom:-10vh;height:55vh;z-index:0;pointer-events:none;transform:perspective(600px) rotateX(62deg);transform-origin:50% 100%;background:linear-gradient(transparent 0 0),repeating-linear-gradient(90deg,rgba(47,111,222,.18) 0 2px,transparent 2px 80px),repeating-linear-gradient(0deg,rgba(47,111,222,.18) 0 2px,transparent 2px 80px);-webkit-mask:linear-gradient(transparent,#000 40%);mask:linear-gradient(transparent,#000 40%)}
+body.fever::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:45;border:10px solid;border-image:linear-gradient(90deg,#ff5f6d,#ffd23f,#21b26b,#2f6fde,#b46bff,#ff5f6d) 1;animation:hue 1.2s linear infinite}
+@keyframes hue{to{filter:hue-rotate(360deg)}}
+h1,h2,h3,.jua,button{font-family:"Jua","Gowun Dodum",sans-serif;font-weight:400}
+button{cursor:pointer;border:0;font-size:20px;color:inherit;background:none}
+button:focus-visible{outline:4px solid var(--yel);outline-offset:3px}
+.screen{position:relative;z-index:1;min-height:100vh;padding:14px max(3vw,12px) 24px;display:none;flex-direction:column}
+.screen.on{display:flex}
+/* 3D 공통 */
+.k3{position:relative;transform-style:preserve-3d;transition:transform .15s}
+.key{background:var(--card);border-radius:16px;box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 6px 0 light-dark(#aebfda,#0b1a33),0 12px 18px rgba(0,0,0,.18)}
+.key:active{transform:translateY(5px);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 1px 0 light-dark(#aebfda,#0b1a33),0 4px 8px rgba(0,0,0,.18)}
+/* 메인 */
+#home{align-items:center;justify-content:center;gap:16px;text-align:center}
+.box{width:min(100%,1100px)}
+.hero{display:flex;align-items:center;justify-content:center;gap:28px;flex-wrap:wrap}
+.hero h1{margin:0;font-size:clamp(40px,7vw,74px);line-height:1.02;color:var(--red);text-shadow:0 1px 0 #ff8a7f,0 2px 0 #d9342a,0 3px 0 #c42e25,0 4px 0 #b02920,0 5px 0 #9c241c,0 8px 12px rgba(0,0,0,.25)}
+.mscene{width:170px;height:210px;perspective:700px}
+.mbox{position:relative;width:110px;height:150px;margin:20px auto 0;transform-style:preserve-3d;animation:spin 7s ease-in-out infinite}
+@keyframes spin{0%,100%{transform:rotateX(-12deg) rotateY(-35deg)}50%{transform:rotateX(-12deg) rotateY(35deg)}}
+.mbox .f{position:absolute;left:0;top:0;width:110px;height:150px;background:linear-gradient(#ff6b5c,#e63b2e 30%,#c42e25);border-radius:14px 14px 4px 4px}
+.mbox .fr{transform:translateZ(40px)}
+.mbox .bk{transform:rotateY(180deg) translateZ(40px);background:#b8241a}
+.mbox .lf,.mbox .rt{width:80px;left:15px;background:linear-gradient(#e0473a,#a8231b)}
+.mbox .lf{transform:rotateY(-90deg) translateZ(55px)}
+.mbox .rt{transform:rotateY(90deg) translateZ(55px)}
+.mbox .tp{height:80px;top:35px;background:#ff7a6c;border-radius:30px;transform:rotateX(90deg) translateZ(75px)}
+.mbox .fr::before{content:"";position:absolute;left:18px;right:18px;top:34px;height:10px;border-radius:5px;background:#3a0f0b;box-shadow:0 2px 0 #ff9b90}
+.mbox .fr::after{content:"우체통";position:absolute;left:16px;right:16px;top:62px;height:30px;border-radius:6px;background:#fff;color:#e63b2e;font:18px/30px Jua,sans-serif;text-align:center}
+.mshadow{width:120px;height:20px;margin:10px auto 0;border-radius:50%;background:rgba(0,0,0,.18);filter:blur(4px)}
+.env3d{position:fixed;z-index:0;width:70px;height:46px;background:#fffdf6;border-radius:4px;box-shadow:0 6px 12px rgba(0,0,0,.15);animation:fly 9s ease-in-out infinite;pointer-events:none}
+.env3d::before{content:"";position:absolute;inset:0;background:#f3e6c4;clip-path:polygon(0 0,100% 0,50% 60%);border-radius:4px}
+.env3d::after{content:"";position:absolute;right:6px;top:6px;width:12px;height:14px;background:#e63b2e;border-radius:2px}
+@keyframes fly{0%,100%{transform:perspective(500px) translate3d(0,0,0) rotateX(20deg) rotateY(-30deg) rotateZ(-8deg)}50%{transform:perspective(500px) translate3d(0,-30px,60px) rotateX(-10deg) rotateY(30deg) rotateZ(6deg)}}
+.sub{font-size:20px;color:var(--soft);margin:0}
+.name{display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap;font-family:Jua}
+.name input{font:22px Jua,sans-serif;padding:10px 16px;border-radius:14px;border:3px solid var(--red);width:220px;text-align:center;background:var(--paper);color:var(--paperInk);box-shadow:0 5px 0 var(--red2)}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px;width:100%;perspective:1000px}
+.gcard{padding:0;text-align:left;transform-style:preserve-3d;transition:transform .25s;animation:hover3d 5s ease-in-out infinite}
+.gcard:nth-child(2){animation-delay:-1.6s}.gcard:nth-child(3){animation-delay:-3.2s}
+@keyframes hover3d{0%,100%{transform:rotateX(8deg) rotateY(-6deg)}50%{transform:rotateX(4deg) rotateY(6deg) translateY(-6px)}}
+.gcard:active{transform:rotateX(0) scale(.97)}
+.gcard .in{background:var(--card);border-radius:18px;min-height:230px;padding:20px;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 0 rgba(255,255,255,.7) inset,0 10px 0 light-dark(#9fb3d6,#081428),0 24px 30px rgba(0,0,0,.22);border:3px solid light-dark(#fff,#2d5190)}
+.gcard .num{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;color:#fff;font-size:28px;box-shadow:0 5px 0 rgba(0,0,0,.25);transform:translateZ(20px)}
+.gcard h2{margin:4px 0 0;font-size:28px;line-height:1.1}
+.gcard p{margin:0;font:17px/1.45 "Gowun Dodum",sans-serif;color:var(--soft)}
+.gcard .best{margin-top:auto;font-size:17px;color:var(--red)}
+.homebar{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.chipb{padding:10px 20px;min-height:54px;font-size:21px}
+/* 상단바 */
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.home-b{padding:8px 14px;min-height:48px}
+.title{font-family:Jua;font-size:clamp(22px,3vw,30px);margin-right:auto;color:var(--red);text-shadow:0 2px 0 #fff,0 4px 0 rgba(0,0,0,.12)}
+.pill{background:var(--card);border-radius:999px;padding:6px 16px;font-family:Jua;font-size:22px;box-shadow:0 4px 0 light-dark(#aebfda,#0b1a33);white-space:nowrap}
+.pill.fv{display:none;background:linear-gradient(90deg,#ff5f6d,#ffd23f);color:#3a1200;animation:pulse .6s infinite alternate}
+body.fever .pill.fv{display:inline-block}
+@keyframes pulse{to{transform:scale(1.1)}}
+.prog{display:flex;gap:6px;justify-content:center;margin-bottom:10px}
+.prog i{width:34px;height:12px;border-radius:6px;background:rgba(0,0,0,.12)}
+.prog i.d{background:var(--grn)}.prog i.n{background:var(--red);animation:pulse .7s infinite alternate}
+.banner{text-align:center;font-family:Jua;font-size:clamp(19px,2.4vw,26px);margin:0 0 12px}
+/* 3D 책상 */
+.desk3d{perspective:1300px}
+.tilt{transform:rotateX(9deg);transform-origin:50% 0;transform-style:preserve-3d}
+/* 게임1 */
+.g1wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:22px;flex:1}
+.leftcol{display:flex;flex-direction:column;gap:14px;perspective:900px}
+.pile{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+.pile.long{grid-template-columns:minmax(0,1fr)}
+.piece{background:linear-gradient(#fff,#fbf6e8);color:var(--paperInk);border-radius:14px;padding:12px;min-height:62px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:Jua;font-size:22px;line-height:1.25;border:2px solid #f1e6c8;touch-action:none;cursor:grab;transition:transform .2s,opacity .25s,box-shadow .2s;box-shadow:0 1px 0 #fff inset,0 3px 0 #e8dcb8,0 6px 0 #d6c9a6,0 10px 14px rgba(0,0,0,.18);animation:deal .5s both}
+@keyframes deal{from{transform:rotateY(90deg) translateZ(40px);opacity:0}}
+.pile.long .piece{font:19px/1.35 "Gowun Dodum",sans-serif;font-weight:700;justify-content:flex-start;text-align:left}
+.piece.sel{transform:translateY(-10px) rotateX(14deg) scale(1.03);border-color:var(--blue);background:linear-gradient(#f4f8ff,#e3edff);box-shadow:0 3px 0 #b8cdf2,0 8px 0 #8fb0ea,0 22px 24px rgba(47,111,222,.35)}
+.piece.used{opacity:0;pointer-events:none;transform:translateZ(200px) scale(.3);height:0;min-height:0;padding:0;margin:0;border:0;animation:none}
+.piece.ghost{position:fixed;z-index:50;pointer-events:none;transform:rotate(-4deg) scale(1.06);box-shadow:0 26px 34px rgba(0,0,0,.3);opacity:.96;animation:none}
+.piece.mix{animation:mix .55s}
+@keyframes mix{40%{transform:rotateY(180deg) scale(.9)}}
+.bin{display:none;align-items:center;gap:12px;background:linear-gradient(#7a4f3c,#5a3b2e);color:#fff;border-radius:18px;padding:12px 16px;min-height:76px;font-family:Jua;font-size:21px;transition:transform .2s;box-shadow:0 6px 0 #3b261d,0 14px 18px rgba(0,0,0,.25)}
+.bin.on{display:flex}
+.bin svg{width:54px;flex:none}
+.bin small{display:block;font:15px "Gowun Dodum",sans-serif;opacity:.85}
+.bin.over{transform:scale(1.04) rotateX(10deg)}
+.bin.gulp{animation:gulp .45s}
+@keyframes gulp{40%{transform:scale(1.08) rotateX(-12deg)}}
+.letter{background:var(--paper);color:var(--paperInk);border-radius:12px;padding:20px 18px 20px 22px;background-image:repeating-linear-gradient(transparent 0 63px,#cfe0f5 63px 65px);position:relative;display:flex;flex-direction:column;gap:9px;box-shadow:0 2px 0 #fff inset,0 8px 0 #e6dcc2,0 14px 0 #d4c8a8,0 30px 40px rgba(0,0,0,.22)}
+.letter::after{content:"";position:absolute;top:12px;right:14px;width:56px;height:66px;border:3px dashed #e6a0a0;border-radius:4px;opacity:.7}
+.slot{min-height:56px;border:3px dashed #9fb4d6;border-radius:12px;display:flex;align-items:center;gap:10px;padding:6px 12px;transition:background .2s,transform .25s;cursor:pointer;transform-style:preserve-3d}
+.slot .n{flex:none;width:36px;height:36px;border-radius:10px;background:#9fb4d6;color:#fff;display:grid;place-items:center;font-family:Jua;font-size:20px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.slot .hint{font-family:Jua;color:#8a98b3;font-size:19px}
+.slot .txt{font:19px/1.35 "Gowun Dodum",sans-serif;font-weight:700}
+.slot.r{justify-content:flex-end}.slot.r .n{order:2}
+.slot.over,.slot.ready{background:#fff3c4;transform:translateZ(14px)}
+.slot.ok{border:3px solid var(--grn);background:#dcf7e8;animation:land .45s;cursor:default;box-shadow:0 4px 0 #9ad8b8}
+.slot.ok .n{background:var(--grn)}
+.slot.bad{border-color:var(--red);background:#ffe1de}
+@keyframes land{0%{transform:translateZ(80px) rotateX(-30deg)}60%{transform:translateZ(-6px)}100%{transform:none}}
+@keyframes pop{40%{transform:scale(1.06)}}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+/* 게임2 */
+.g2wrap{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:22px;flex:1;align-items:start}
+.guest{background:var(--card);border-radius:24px;padding:16px;text-align:center;box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 10px 0 light-dark(#9fb3d6,#081428),0 24px 30px rgba(0,0,0,.2);transform:perspective(900px) rotateY(6deg);transition:transform .3s}
+.guest svg{width:min(100%,220px);height:auto;filter:drop-shadow(0 10px 6px rgba(0,0,0,.18))}
+.guest.happy{animation:jump3d .6s}
+.guest.oops{animation:shake .45s}
+@keyframes jump3d{40%{transform:perspective(900px) rotateY(-10deg) translateY(-16px) scale(1.03)}}
+.who{font-family:Jua;font-size:28px;margin:4px 0 0}
+.rel{display:inline-block;margin-top:6px;padding:4px 14px;border-radius:999px;background:var(--yel);color:#3a2a00;font-family:Jua;font-size:19px;box-shadow:0 3px 0 #c9a21a}
+.bubble{margin-top:10px;font-size:18px;color:var(--soft)}
+.note{margin-top:12px;background:var(--bg2);border-radius:14px;padding:12px 14px;text-align:left;font-size:17px;min-height:70px}
+.note b{font-family:Jua;font-weight:400;color:var(--red);font-size:19px}
+.steps{display:flex;gap:8px;justify-content:center;margin:0 0 10px;flex-wrap:wrap}
+.steps span{padding:6px 12px;border-radius:10px;background:rgba(0,0,0,.08);font-family:Jua;font-size:18px}
+.steps span.now{background:var(--red);color:#fff;box-shadow:0 3px 0 var(--red2)}
+.steps span.done{background:var(--grn);color:#fff;box-shadow:0 3px 0 #178a52}
+.mini{background:var(--paper);color:var(--paperInk);border-radius:12px;padding:14px 18px;min-height:140px;font-size:18px;box-shadow:0 6px 0 #e6dcc2,0 16px 20px rgba(0,0,0,.15)}
+.mini p{margin:4px 0}.mini .to{font-weight:700}
+.mini .empty{color:#a4adbd}
+.choices{display:grid;gap:14px;margin-top:16px}
+.choice{background:linear-gradient(#fff,#f3f7fd);color:var(--paperInk);text-align:left;padding:16px 18px;border-radius:16px;font:20px/1.4 "Gowun Dodum",sans-serif;font-weight:700;border:2px solid #e2ebf8;min-height:64px;transition:transform .1s;box-shadow:0 1px 0 #fff inset,0 7px 0 #c3d1e8,0 14px 16px rgba(0,0,0,.14);animation:deal .45s both}
+.choice:nth-child(2){animation-delay:.08s}.choice:nth-child(3){animation-delay:.16s}
+.choice:active{transform:translateY(5px);box-shadow:0 1px 0 #fff inset,0 2px 0 #c3d1e8,0 5px 8px rgba(0,0,0,.14)}
+.choice.no{background:#ffe1de;border-color:var(--red);opacity:.55;pointer-events:none;text-decoration:line-through;box-shadow:none;transform:translateY(5px)}
+.choice.yes{background:#dcf7e8;border-color:var(--grn);box-shadow:0 7px 0 #9ad8b8}
+/* 게임3 */
+.g3wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.6fr);gap:22px;flex:1;align-items:start}
+.desk{position:relative;perspective:1300px}
+.big{background:var(--paper);color:var(--paperInk);border-radius:12px;padding:26px 26px 30px;background-image:repeating-linear-gradient(transparent 0 55px,#d8e5f5 55px 57px);position:relative;transform:rotateX(7deg);transform-origin:50% 0;box-shadow:0 2px 0 #fff inset,0 8px 0 #e6dcc2,0 14px 0 #d4c8a8,0 34px 40px rgba(0,0,0,.22);animation:slide .5s both}
+@keyframes slide{from{transform:rotateX(60deg) translateY(-60px);opacity:0}}
+.ln{display:block;width:100%;text-align:left;font:20px/1.45 "Gowun Dodum",sans-serif;font-weight:700;padding:10px 12px;border-radius:10px;margin:2px 0;color:var(--paperInk);min-height:50px;border:2px solid transparent;transition:transform .15s,background .15s}
+.ln:hover{background:#fff6cc}
+.ln:active{transform:translateY(2px)}
+.ln.r{text-align:right}.ln.ind{padding-left:34px}
+.ln.blank{border:2px dashed #b9c4d6;color:#b0b8c8}
+.ln.fixed{background:#dcf7e8;border-color:var(--grn);pointer-events:none;box-shadow:0 4px 0 #9ad8b8}
+.ln.fixed::after{content:" ✔";color:var(--grn)}
+.ln.nope{animation:shake .4s;background:#eef2f8}
+.ln.glow{animation:glow .5s 3 alternate}
+@keyframes glow{to{background:#ffe27a;box-shadow:0 0 0 4px #ffd23f}}
+.chief{background:var(--card);border-radius:22px;padding:16px;text-align:center;box-shadow:0 2px 0 rgba(255,255,255,.6) inset,0 10px 0 light-dark(#9fb3d6,#081428),0 24px 30px rgba(0,0,0,.2);transform:perspective(900px) rotateY(-6deg)}
+.chief svg{width:min(100%,160px);filter:drop-shadow(0 10px 6px rgba(0,0,0,.18))}
+.chief .say{background:var(--bg2);border-radius:14px;padding:10px 12px;font-size:18px;margin-top:6px;text-align:left;min-height:84px}
+.found{display:flex;gap:10px;justify-content:center;margin:12px 0 4px}
+.found b{width:44px;height:44px;border-radius:12px;border:3px dashed var(--soft);display:grid;place-items:center;font-family:Jua;font-weight:400;font-size:22px}
+.found b.on{background:var(--red);border:3px solid var(--red);color:#fff;box-shadow:0 4px 0 var(--red2);animation:flip .5s}
+@keyframes flip{from{transform:rotateY(180deg)}}
+.hintb{margin-top:12px;width:100%;background:linear-gradient(#ffe066,#ffd23f);color:#3a2a00;border-radius:14px;min-height:54px;font-size:21px;box-shadow:0 6px 0 #c9a21a,0 12px 14px rgba(0,0,0,.15)}
+.hintb:active{transform:translateY(4px);box-shadow:0 2px 0 #c9a21a}
+.hintb:disabled{opacity:.45}
+.seal{position:absolute;left:50%;top:44%;width:260px;height:260px;margin:-130px 0 0 -130px;border:10px double var(--red);border-radius:50%;display:grid;place-items:center;color:var(--red);font-family:Jua;font-size:42px;line-height:1.1;text-align:center;opacity:0;pointer-events:none;background:rgba(255,255,255,.6)}
+.seal.go{animation:slam .6s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes slam{0%{opacity:0;transform:perspective(600px) translateZ(500px) rotateZ(-50deg) rotateX(40deg)}100%{opacity:.95;transform:perspective(600px) translateZ(0) rotateZ(-14deg)}}
+/* 팝업 */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(10,20,40,.55);display:none;align-items:center;justify-content:center;padding:16px;perspective:1000px}
+.modal.on{display:flex}
+.sheet{background:var(--card);color:var(--ink);border-radius:26px;padding:22px;width:min(100%,640px);box-shadow:0 10px 0 light-dark(#9fb3d6,#081428),0 30px 60px rgba(0,0,0,.35);animation:door .5s cubic-bezier(.2,1.3,.4,1);max-height:92vh;overflow:auto}
+@keyframes door{from{transform:rotateX(-80deg) translateY(-40px);opacity:0}}
+.sheet h3{margin:0 0 6px;font-size:28px;color:var(--red)}
+.sheet .q{font-size:18px;color:var(--soft);margin:0 0 12px}
+.big-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(#ff5a4c,var(--red));color:#fff;border-radius:16px;padding:14px 26px;font-size:24px;min-height:58px;box-shadow:0 1px 0 #ff9b90 inset,0 7px 0 var(--red2),0 14px 16px rgba(0,0,0,.2)}
+.big-b:active{transform:translateY(5px);box-shadow:0 2px 0 var(--red2)}
+.big-b.alt{background:linear-gradient(#4f8af0,var(--blue));box-shadow:0 1px 0 #9fc0ff inset,0 7px 0 #1f4ea3,0 14px 16px rgba(0,0,0,.2)}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.stars{display:flex;gap:10px;justify-content:center;margin:8px 0;perspective:500px}
+.stars svg{width:74px;height:74px;filter:drop-shadow(0 6px 0 rgba(0,0,0,.15))}
+.stars svg.on{animation:starspin .8s both}
+.stars svg:nth-child(2){animation-delay:.25s}.stars svg:nth-child(3){animation-delay:.5s}
+@keyframes starspin{0%{transform:rotateY(-540deg) scale(0)}100%{transform:rotateY(0) scale(1)}}
+.tbl{width:100%;border-collapse:collapse;font-size:18px;margin-top:8px}
+.tbl td{padding:8px 6px;border-bottom:1px solid rgba(128,128,128,.25)}
+.tbl td:last-child{text-align:right;font-family:Jua;white-space:nowrap}
+.tbl tr.me{background:rgba(255,210,63,.35)}
+.cert{background:#fffaf0;color:#2b2112;border-radius:12px;padding:26px 22px;text-align:center;outline:6px double #c99a2e;outline-offset:-14px;position:relative}
+.cert h3{color:#a3261c;font-size:clamp(30px,5vw,42px);margin:6px 0}
+.cert .nm{font-family:Jua;font-size:36px;border-bottom:3px solid #c99a2e;display:inline-block;padding:0 18px;margin:8px 0}
+.cert p{font-size:19px;margin:8px 0}
+.cert .medal{width:100px;margin:0 auto;animation:coin 2.4s linear infinite}
+@keyframes coin{to{transform:rotateY(360deg)}}
+.grade{font-family:Jua;font-size:130px;line-height:1;color:var(--red);text-shadow:0 2px 0 #d9342a,0 4px 0 #c42e25,0 6px 0 #b02920,0 8px 0 #9c241c,0 10px 0 #ffd23f,0 16px 20px rgba(0,0,0,.25);animation:starspin .9s both}
+.fly{position:fixed;left:50%;top:50%;z-index:72;width:150px;height:96px;margin:-48px 0 0 -75px;background:#fffdf6;border-radius:6px;box-shadow:0 10px 20px rgba(0,0,0,.25);pointer-events:none;animation:away 1.2s ease-in forwards}
+.fly::before{content:"";position:absolute;inset:0;background:#f3e6c4;clip-path:polygon(0 0,100% 0,50% 60%)}
+.fly::after{content:"";position:absolute;right:10px;top:10px;width:24px;height:28px;background:#e63b2e;border-radius:3px}
+@keyframes away{0%{transform:perspective(600px) scale(.4) rotateX(60deg)}35%{transform:perspective(600px) scale(1.1) rotateX(0)}100%{transform:perspective(600px) translate3d(60vw,-70vh,-400px) rotateZ(25deg) rotateY(60deg);opacity:0}}
+/* 우표 도감 */
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;perspective:900px}
+.stp{background:var(--card);border-radius:10px;padding:12px;text-align:center;box-shadow:0 6px 0 light-dark(#aebfda,#0b1a33),0 14px 16px rgba(0,0,0,.15);transform:rotateX(6deg)}
+.stp svg{width:96px;height:96px}
+.stp b{display:block;font-family:Jua;font-weight:400;font-size:19px}
+.stp small{display:block;font-size:14px;color:var(--soft);line-height:1.35}
+.stp.lock svg{filter:grayscale(1);opacity:.25}
+.stp.lock b{color:var(--soft)}
+.newstamp{position:fixed;left:50%;top:50%;z-index:80;background:#fffaf0;color:#2b2112;border-radius:20px;padding:18px 26px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:stampin .7s cubic-bezier(.2,1.6,.4,1) both;pointer-events:none;transform:translate(-50%,-50%)}
+.newstamp svg{width:120px;height:120px}
+.newstamp b{display:block;font-family:Jua;font-weight:400;font-size:26px;color:var(--red)}
+@keyframes stampin{from{transform:translate(-50%,-50%) perspective(600px) rotateY(-200deg) scale(.3);opacity:0}}
+.float{position:fixed;z-index:70;pointer-events:none;font-family:Jua;font-size:36px;color:var(--yel);-webkit-text-stroke:2px #7a3b00;animation:up 1s ease-out forwards;white-space:nowrap;text-shadow:0 4px 0 #7a3b00}
+@keyframes up{to{transform:translateY(-90px) scale(1.3);opacity:0}}
+.combo{position:fixed;left:50%;top:22%;z-index:70;pointer-events:none;font-family:Jua;font-size:clamp(46px,9vw,92px);color:#fff;-webkit-text-stroke:3px var(--red);text-shadow:0 4px 0 var(--red2),0 8px 0 rgba(0,0,0,.2);transform:translateX(-50%);animation:zoom .9s forwards;white-space:nowrap}
+@keyframes zoom{0%{transform:translateX(-50%) perspective(500px) rotateX(80deg) scale(.4);opacity:0}30%{transform:translateX(-50%) perspective(500px) rotateX(0) scale(1.15);opacity:1}100%{transform:translateX(-50%) translateY(-30px);opacity:0}}
+.flash{position:fixed;inset:0;z-index:55;pointer-events:none;background:#fff;animation:fl .35s forwards}
+.flash.red{background:var(--red)}
+@keyframes fl{from{opacity:.45}to{opacity:0}}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:65;background:#14213d;color:#fff;padding:14px 22px;border-radius:16px;font-family:Jua;font-size:21px;box-shadow:0 6px 0 #070e1f,0 14px 30px rgba(0,0,0,.3);animation:door .35s;max-width:92vw;text-align:center}
+#fx{position:fixed;inset:0;z-index:58;pointer-events:none;width:100%;height:100%}
+.snd{position:fixed;right:12px;bottom:12px;z-index:40;width:54px;height:54px;border-radius:50%;font-size:22px}
+@media (max-width:820px),(orientation:portrait){
+ .g1wrap,.g2wrap,.g3wrap{grid-template-columns:minmax(0,1fr)}
+ .pile{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pile.long{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .guest{display:grid;grid-template-columns:110px minmax(0,1fr);text-align:left;align-items:center;gap:12px;transform:none}
+ .guest svg{width:110px}
+ .guest .note{grid-column:1/-1}
+ .chief{display:grid;grid-template-columns:90px minmax(0,1fr);text-align:left;gap:10px;align-items:center;transform:none}
+ .chief .found,.chief .hintb{grid-column:1/-1}
+ .big{transform:none}
+}
+@media (max-width:520px){.pile,.pile.long{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.piece{font-size:18px}.ln{font-size:18px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<div class="floor"></div>
+<div class="env3d" style="left:6%;top:16%"></div><div class="env3d" style="right:8%;top:24%;animation-delay:-3s"></div><div class="env3d" style="left:12%;bottom:18%;animation-delay:-6s"></div>
+<canvas id="fx"></canvas>
+
+<section class="screen on" id="home">
+ <div class="hero">
+  <div class="mscene" aria-hidden="true"><div class="mbox"><div class="f bk"></div><div class="f lf"></div><div class="f rt"></div><div class="f tp"></div><div class="f fr"></div></div><div class="mshadow"></div></div>
+  <h1>편지 우체국<br>대모험</h1>
+ </div>
+ <p class="sub">시간 걱정 없이 천천히! 편지의 짜임과 높임 표현을 정복하고 우표를 모으자.</p>
+ <label class="name">우체부 이름 <input id="nm" maxlength="8" placeholder="이름을 써요"></label>
+ <div class="games box">
+  <button class="gcard" data-go="1"><div class="in"><div class="num" style="background:#e63b2e">1</div><h2>우체부 순서 맞추기</h2><p>6단계! 편지 조각을 골라 알맞은 칸에 쏙. 5단계부터 높임이 틀린 <b>함정 카드</b>, 6단계는 카드가 섞이는 보스 판. 편지 6통이 랜덤으로 나와요.</p><div class="best" id="b1"></div></div></button>
+  <button class="gcard" data-go="2"><div class="in"><div class="num" style="background:#2f6fde">2</div><h2>누구에게 보낼까? 말투 탐정</h2><p>12명의 손님 중 6명이 랜덤으로 찾아와요. 첫인사·전하고 싶은 말·끝인사, 모두 18문제!</p><div class="best" id="b2"></div></div></button>
+  <button class="gcard" data-go="3"><div class="in"><div class="num" style="background:#21b26b">3</div><h2>까다로운 우체국장의 편지 검수</h2><p>12통 중 6통이 랜덤 출제! 편지마다 숨은 실수 3~4개를 찾아 고쳐요. 막히면 돋보기 찬스!</p><div class="best" id="b3"></div></div></button>
+ </div>
+ <div class="homebar"><button class="key chipb" id="goAlbum">🏷️ 우표 도감 <span id="albumCnt"></span></button><button class="key chipb" id="goHall">🏆 명예의 전당</button></div>
+</section>
+
+<section class="screen" id="s1">
+ <div class="top"><button class="key home-b" data-home>🏠 처음</button><span class="title" id="g1t">1단계</span><span class="pill fv">🔥 피버 x2</span><span class="pill" id="g1c">콤보 0</span><span class="pill" id="g1s">⭐ 0</span></div>
+ <div class="prog" id="g1p"></div>
+ <p class="banner" id="g1b"></p>
+ <div class="g1wrap">
+  <div class="leftcol"><div class="pile" id="pile"></div>
+   <div class="bin" id="bin"><svg viewBox="0 0 60 60" aria-hidden="true"><rect x="8" y="18" width="44" height="36" rx="4" fill="#c98b5e"/><rect x="4" y="10" width="52" height="10" rx="3" fill="#e0a77a"/><path d="M18 30h24M18 40h24" stroke="#7a4b2e" stroke-width="3"/></svg><div>반송함<small>높임 표현이 틀린 함정 카드는 여기로!</small></div></div>
+  </div>
+  <div class="desk3d"><div class="letter tilt" id="paper"></div></div>
+ </div>
+</section>
+
+<section class="screen" id="s2">
+ <div class="top"><button class="key home-b" data-home>🏠 처음</button><span class="title">말투 탐정</span><span class="pill fv">🔥 피버 x2</span><span class="pill" id="g2h"></span><span class="pill" id="g2c">콤보 0</span><span class="pill" id="g2s">⭐ 0</span></div>
+ <div class="prog" id="g2p"></div>
+ <div class="g2wrap">
+  <div class="guest" id="guest"><div id="face"></div><div><p class="who" id="who"></p><span class="rel" id="rel"></span><p class="bubble" id="bub"></p></div><div class="note" id="note"></div></div>
+  <div><div class="steps" id="steps"></div><div class="mini" id="mini"></div><div class="choices" id="choices"></div></div>
+ </div>
+</section>
+
+<section class="screen" id="s3">
+ <div class="top"><button class="key home-b" data-home>🏠 처음</button><span class="title">우체국장의 편지 검수</span><span class="pill fv">🔥 피버 x2</span><span class="pill" id="g3c">콤보 0</span><span class="pill" id="g3s">⭐ 0</span></div>
+ <div class="prog" id="g3p"></div>
+ <div class="g3wrap">
+  <div class="desk"><div class="big" id="big"></div><div class="seal" id="seal">발송<br>승인!</div></div>
+  <div class="chief"><div id="chiefFace"></div><div><div class="jua" style="font-size:22px">우체국장 할아버지</div><div class="say" id="say"></div></div><div class="found" id="found"></div><button class="hintb" id="hint">🔍 돋보기 찬스 (3)</button></div>
+ </div>
+</section>
+
+<section class="screen" id="sa">
+ <div class="top"><button class="key home-b" data-home>🏠 처음</button><span class="title">우표 도감</span><span class="pill" id="saCnt"></span></div>
+ <p class="banner">게임에서 멋진 기록을 세우면 우표가 하나씩 모여요!</p>
+ <div class="album" id="album"></div>
+</section>
+
+<section class="screen" id="sh">
+ <div class="top"><button class="key home-b" data-home>🏠 처음</button><span class="title">명예의 전당</span></div>
+ <p class="banner">이 태블릿에서 세운 최고 기록 TOP 5</p>
+ <div class="games" id="hall"></div>
+</section>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<button class="key snd" id="snd" aria-label="소리 켜기/끄기">🔊</button>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d=null){try{const v=JSON.parse(localStorage.getItem('lg3_'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('lg3_'+k,JSON.stringify(v))}catch(e){}}};
+const who=()=>($('#nm').value.trim()||'꼬마 우체부');
+$('#nm').value=store.get('name','');
+$('#nm').addEventListener('input',()=>store.set('name',$('#nm').value));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const prog=(el,n,i)=>{$(el).innerHTML=Array.from({length:n},(_,k)=>`<i class="${k<i?'d':k===i?'n':''}"></i>`).join('')};
+
+/* ---------- 소리 ---------- */
+let AC=null,mute=false;
+function tone(f,t=0,d=.12,type='sine',v=.18){if(mute)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain(),s=AC.currentTime+t;o.type=type;o.frequency.setValueAtTime(f,s);g.gain.setValueAtTime(v,s);g.gain.exponentialRampToValueAtTime(.001,s+d);o.connect(g).connect(AC.destination);o.start(s);o.stop(s+d+.02)}catch(e){}}
+const sfx={
+ ok(c=0){const b=523*Math.pow(1.06,Math.min(c,12));tone(b,0,.1,'triangle');tone(b*1.26,.07,.1,'triangle');tone(b*1.5,.14,.18,'triangle');if(fever.on)tone(b*2,.2,.15,'square',.08)},
+ bad(){tone(180,0,.25,'sawtooth',.14);tone(140,.12,.3,'sawtooth',.12)},
+ pick(){tone(660,0,.05,'triangle',.1)},
+ win(){[523,659,784,1046,784,1046,1318].forEach((f,i)=>tone(f,i*.11,.2,'triangle',.2))},
+ fever(){[392,523,659,784,1046].forEach((f,i)=>tone(f,i*.06,.12,'square',.1))},
+ stamp(){tone(90,0,.3,'square',.3);tone(60,.02,.35,'sine',.35)},
+ bin(){tone(300,0,.08,'square',.1);tone(200,.08,.12,'square',.1)},
+ whoosh(){for(let i=0;i<8;i++)tone(300+i*90,i*.03,.05,'sine',.06)}
+};
+$('#snd').onclick=()=>{mute=!mute;$('#snd').textContent=mute?'🔇':'🔊'};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* ---------- 효과 ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],anim=false;
+function fit(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}fit();addEventListener('resize',fit);
+const COLS=['#e63b2e','#ffd23f','#21b26b','#2f6fde','#ff8fb1','#fff'];
+function burst(x,y,n=40,spread=1){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,s=(3+Math.random()*7)*spread;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-4,r:4+Math.random()*6,c:COLS[i%COLS.length],l:60+Math.random()*40,rot:Math.random()*6,sp:Math.random()*.3,sh:Math.random()<.3?'s':'r'})}if(!anim){anim=true;requestAnimationFrame(loop)}}
+function rain(){for(let i=0;i<160;i++)setTimeout(()=>burst(Math.random()*innerWidth,-10,1,.6),i*12)}
+function loop(){const d=devicePixelRatio;cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.l-->0);for(const p of parts){p.vy+=.25;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=.2;cx.save();cx.translate(p.x*d,p.y*d);cx.rotate(p.rot);cx.scale(1,Math.abs(Math.cos(p.rot*2+p.sp*10)));cx.fillStyle=p.c;cx.globalAlpha=Math.min(1,p.l/30);if(p.sh==='s'){cx.font=`${p.r*4*d}px sans-serif`;cx.fillText('★',0,0)}else cx.fillRect(-p.r*d/2,-p.r*d/4,p.r*d,p.r*d/2);cx.restore()}if(parts.length)requestAnimationFrame(loop);else{anim=false;cx.clearRect(0,0,cv.width,cv.height)}}
+function floatTxt(t,x,y,col){const e=document.createElement('div');e.className='float';e.textContent=t;e.style.left=(x-40)+'px';e.style.top=(y-30)+'px';if(col)e.style.color=col;document.body.append(e);setTimeout(()=>e.remove(),1000)}
+function comboTxt(n){if(n<2)return;const w=['','','좋아요!','멋져요!','대단해!','최고야!','천재 우체부!','폭주 기관차!!'];const e=document.createElement('div');e.className='combo';e.textContent=`${n} 콤보 ${w[Math.min(n,7)]}`;document.body.append(e);setTimeout(()=>e.remove(),900)}
+function flash(red){const e=document.createElement('div');e.className='flash'+(red?' red':'');document.body.append(e);setTimeout(()=>e.remove(),350)}
+function flyEnv(){const e=document.createElement('div');e.className='fly';document.body.append(e);sfx.whoosh();setTimeout(()=>e.remove(),1250)}
+let toastT;function toast(t,ms=2400){$$('.toast').forEach(e=>e.remove());clearTimeout(toastT);const e=document.createElement('div');e.className='toast';e.textContent=t;document.body.append(e);toastT=setTimeout(()=>e.remove(),ms)}
+const center=el=>{const r=el.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+function shakeEl(el){el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function starsHtml(n){const s=on=>`<svg viewBox="0 0 24 24" class="${on?'on':''}"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7-6.3-3.6-6.3 3.6 1.5-7L2 9.3l7-.8z" fill="${on?'#ffd23f':'#d5dbe6'}" stroke="${on?'#c99a2e':'#b8c0ce'}" stroke-width="1.2"/></svg>`;return `<div class="stars">${s(n>=1)}${s(n>=2)}${s(n>=3)}</div>`}
+const starOf=m=>m===0?3:m<=2?2:1;
+
+/* ---------- 피버 ---------- */
+const fever={on:false,check(c){if(!this.on&&c>=5){this.on=true;document.body.classList.add('fever');sfx.fever();toast('🔥 피버 타임! 점수 2배!',1600);award('fever')}},end(){this.on=false;document.body.classList.remove('fever')},mul(){return this.on?2:1}};
+
+/* ---------- 우표 도감 ---------- */
+const STAMPS=[
+ {id:'first',n:'첫 배달',d:'순서 맞추기 1단계 통과',c:'#e63b2e',g:'✉'},
+ {id:'perfect',n:'노 미스 배달',d:'순서 맞추기 한 단계를 실수 없이',c:'#21b26b',g:'✔'},
+ {id:'trap',n:'함정 탐지기',d:'함정 카드를 모두 반송함에',c:'#7a4f3c',g:'⚠'},
+ {id:'boss',n:'보스 격파',d:'순서 맞추기 6단계 클리어',c:'#b46bff',g:'♛'},
+ {id:'star18',n:'별빛 우체부',d:'순서 맞추기 별 18개 만점',c:'#ffb703',g:'☆'},
+ {id:'fever',n:'피버 타임',d:'5콤보로 피버 돌입',c:'#ff5f6d',g:'🔥'},
+ {id:'combo10',n:'콤보 마스터',d:'한 게임에서 10콤보',c:'#2f6fde',g:'10'},
+ {id:'detS',n:'명탐정 S',d:'말투 탐정 S등급',c:'#1d3557',g:'S'},
+ {id:'detP',n:'완벽한 말투',d:'말투 탐정 18문제 무실수',c:'#00a6a6',g:'♥'},
+ {id:'inspect',n:'명예 검수원',d:'편지 검수 6통 완료',c:'#2a9d8f',g:'★'},
+ {id:'eagle',n:'매의 눈',d:'편지 검수를 돋보기·헛짚기 없이',c:'#e76f51',g:'◉'},
+ {id:'all',n:'우체국 정복',d:'세 게임을 모두 끝까지',c:'#c99a2e',g:'♚'}
+];
+const stampSvg=s=>`<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="4" fill="#fff" stroke="${s.c}" stroke-width="3" stroke-dasharray="6 4"/><rect x="14" y="14" width="72" height="72" rx="6" fill="${s.c}"/><circle cx="50" cy="44" r="22" fill="rgba(255,255,255,.22)"/><text x="50" y="54" text-anchor="middle" font-family="Jua,sans-serif" font-size="28" fill="#fff">${s.g}</text><text x="50" y="78" text-anchor="middle" font-family="Jua,sans-serif" font-size="11" fill="#fff">우체국</text></svg>`;
+let stampQ=Promise.resolve();
+function award(id){const got=store.get('stamps',[]);if(got.includes(id))return;got.push(id);store.set('stamps',got);const s=STAMPS.find(x=>x.id===id);
+ stampQ=stampQ.then(async()=>{const e=document.createElement('div');e.className='newstamp';e.innerHTML=`${stampSvg(s)}<b>새 우표 획득!</b>${esc(s.n)}`;document.body.append(e);sfx.stamp();burst(innerWidth/2,innerHeight/2,50);await sleep(1600);e.remove()})}
+function cleared(g){const d=store.get('done',[]);if(!d.includes(g)){d.push(g);store.set('done',d)}if([1,2,3].every(x=>d.includes(x)))award('all')}
+function renderAlbum(){const got=store.get('stamps',[]);$('#album').innerHTML=STAMPS.map(s=>`<div class="stp ${got.includes(s.id)?'':'lock'}">${stampSvg(s)}<b>${got.includes(s.id)?esc(s.n):'???'}</b><small>${esc(s.d)}</small></div>`).join('');$('#saCnt').textContent=`${got.length} / ${STAMPS.length}`}
+
+/* ---------- 명예의 전당 ---------- */
+function addHall(g,score,extra){const k='hall'+g;const h=store.get(k,[]);const me={n:who(),s:score,x:extra||'',t:Date.now()};h.push(me);h.sort((a,b)=>b.s-a.s);store.set(k,h.slice(0,5));return h.slice(0,5).findIndex(r=>r.t===me.t)}
+function hallTable(g,hi=-1){const h=store.get('hall'+g,[]);if(!h.length)return '<p class="q">아직 기록이 없어요. 첫 주인공이 되어 봐요!</p>';return `<table class="tbl">${h.map((r,i)=>`<tr class="${i===hi?'me':''}"><td>${['🥇','🥈','🥉','4','5'][i]}</td><td>${esc(r.n)}</td><td>${esc(r.x)}</td><td>${r.s}점</td></tr>`).join('')}</table>`}
+function renderHall(){$('#hall').innerHTML=[['1','우체부 순서 맞추기'],['2','말투 탐정'],['3','편지 검수']].map(([g,n])=>`<div class="stp" style="text-align:left;transform:none"><b style="font-size:24px">${n}</b>${hallTable(g)}</div>`).join('')}
+
+/* ---------- 얼굴 그림 ---------- */
+function face(o,mood='idle'){
+ const eyes=mood==='happy'?`<path d="M70 98q10-12 20 0M110 98q10-12 20 0" stroke="#222" stroke-width="5" fill="none" stroke-linecap="round"/>`
+  :mood==='oops'?`<circle cx="80" cy="96" r="9" fill="#fff" stroke="#222" stroke-width="3"/><circle cx="120" cy="96" r="9" fill="#fff" stroke="#222" stroke-width="3"/><circle cx="80" cy="97" r="3.5" fill="#222"/><circle cx="120" cy="97" r="3.5" fill="#222"/>`
+  :`<circle cx="80" cy="96" r="6" fill="#222"/><circle cx="120" cy="96" r="6" fill="#222"/><circle cx="82" cy="94" r="2" fill="#fff"/><circle cx="122" cy="94" r="2" fill="#fff"/>`;
+ const mouth=mood==='happy'?`<path d="M80 122q20 22 40 0z" fill="#c2413a"/>`:mood==='oops'?`<ellipse cx="100" cy="128" rx="9" ry="11" fill="#7a2a24"/>`:`<path d="M86 124q14 10 28 0" stroke="#7a2a24" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+ const extra=mood==='happy'?`<path d="M160 40l-9-9a5.5 5.5 0 0 1 9-6a5.5 5.5 0 0 1 9 6z" fill="#ff4f8b" transform="translate(-8 4) scale(1.3)"/>`:mood==='oops'?`<path d="M150 70q8 14 0 22q-8-8 0-22z" fill="#6fc3ff"/><text x="146" y="52" font-size="30" font-family="Jua" fill="#e63b2e">?!</text>`:'';
+ const glasses=o.glasses?`<g fill="none" stroke="#333" stroke-width="4"><circle cx="80" cy="96" r="15"/><circle cx="120" cy="96" r="15"/><path d="M95 96h10"/></g>`:'';
+ const hat=o.hat==='cap'?`<path d="M48 70q52-50 104 0z" fill="#2c3e66"/><rect x="44" y="66" width="112" height="10" rx="5" fill="#1d2a47"/><circle cx="100" cy="48" r="7" fill="#ffd23f"/>`
+  :o.hat==='post'?`<path d="M50 70q50-46 100 0z" fill="#e63b2e"/><rect x="40" y="66" width="120" height="10" rx="5" fill="#b8241a"/><rect x="88" y="40" width="24" height="16" rx="3" fill="#ffd23f"/>`
+  :o.hat==='beret'?`<ellipse cx="100" cy="52" rx="58" ry="20" fill="#3a7d44"/><circle cx="100" cy="34" r="5" fill="#3a7d44"/>`
+  :o.hat==='nurse'?`<path d="M62 62h76l-8-22H70z" fill="#fff" stroke="#e0e6ef" stroke-width="3"/><path d="M96 44h8v16h-8zM92 48h16v8H92z" fill="#e63b2e"/>`:'';
+ const hair=o.hair==='bun'?`<circle cx="100" cy="32" r="18" fill="${o.hc}"/><path d="M46 92q0-58 54-58t54 58q-6-30-54-34q-48 4-54 34z" fill="${o.hc}"/>`
+  :o.hair==='pig'?`<circle cx="44" cy="92" r="16" fill="${o.hc}"/><circle cx="156" cy="92" r="16" fill="${o.hc}"/><path d="M46 92q0-58 54-58t54 58q-10-26-54-28q-44 2-54 28z" fill="${o.hc}"/>`
+  :o.hair==='long'?`<path d="M44 150q-6-118 56-116t56 116q-14-4-16-40q-4-40-40-44q-36 4-40 44q-2 36-16 40z" fill="${o.hc}"/>`
+  :o.hair==='bald'?`<path d="M48 100q-4-30 14-40M152 100q4-30-14-40" stroke="${o.hc}" stroke-width="10" fill="none" stroke-linecap="round"/>`
+  :`<path d="M46 96q0-62 54-62t54 62q-14-30-54-34q-40 4-54 34z" fill="${o.hc}"/>`;
+ const tie=o.tie?`<path d="M92 176l8-10 8 10-8 24z" fill="${o.tie}"/>`:'';
+ return `<svg viewBox="0 0 200 210" role="img" aria-label="${esc(o.alt||'')}"><ellipse cx="100" cy="204" rx="70" ry="6" fill="rgba(0,0,0,.12)"/><path d="M30 210q4-46 70-46t70 46z" fill="${o.shirt}"/>${tie}<rect x="88" y="146" width="24" height="22" fill="${o.skin}"/><circle cx="100" cy="100" r="54" fill="${o.skin}"/><circle cx="46" cy="104" r="10" fill="${o.skin}"/><circle cx="154" cy="104" r="10" fill="${o.skin}"/>${hair}${hat}${glasses}${eyes}<circle cx="70" cy="116" r="8" fill="#ff9a9a" opacity=".55"/><circle cx="130" cy="116" r="8" fill="#ff9a9a" opacity=".55"/>${mouth}${o.beard?`<path d="M74 132q26 26 52 0q-4 24-26 26q-22-2-26-26z" fill="#eee"/>`:''}${extra}</svg>`;
+}
+
+/* ---------- 화면 전환 ---------- */
+function show(id){fever.end();$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));closeModal();scrollTo(0,0)}
+function goHome(){show('home');renderBest()}
+$$('[data-home]').forEach(b=>b.onclick=goHome);
+$$('[data-go]').forEach(b=>b.onclick=()=>{store.set('name',$('#nm').value);({1:startG1,2:startG2,3:startG3})[b.dataset.go]()});
+$('#goAlbum').onclick=()=>{show('sa');renderAlbum()};
+$('#goHall').onclick=()=>{show('sh');renderHall()};
+function openModal(html){$('#sheet').innerHTML=html;$('#modal').classList.add('on')}
+function closeModal(){$('#modal').classList.remove('on')}
+function renderBest(){const t=k=>store.get('hall'+k,[])[0];const a=t(1),b=t(2),c=t(3);$('#b1').textContent=a?`🏆 최고 ${a.s}점 · ${a.n}`:'';$('#b2').textContent=b?`🏆 최고 ${b.s}점 · ${b.n}`:'';$('#b3').textContent=c?`🏆 최고 ${c.s}점 · ${c.n}`:'';$('#albumCnt').textContent=`${store.get('stamps',[]).length}/${STAMPS.length}`}
+renderBest();
+
+/* =================== 게임1: 우체부 순서 맞추기 =================== */
+const PARTS=['받는 사람','첫인사','전하고 싶은 말','끝인사','쓴 날짜','쓴 사람','추신'];
+const ALIGN=[0,0,0,0,1,1,0];
+const ORD=['맨 처음','두 번째','세 번째','네 번째','다섯 번째','여섯 번째','맨 마지막'];
+const LETTERS=[
+ {who:'할머니께 쓴 편지',items:['사랑하는 할머니께','할머니, 안녕하세요? 저 석원이예요. 건강하게 잘 지내고 계시지요?','할머니, 고구마를 보내 주셔서 고맙습니다. 직접 키우셔서 더 맛있어요.','또 편지 보낼게요. 안녕히 계세요.','20○○년 ○○월 ○○일','손자 지석원 올림','추신: 텃밭 일 무리하지 마세요.'],
+  traps:[['할머니가 고구마를 보내 줘서 고마워.','할머니께는 ‘보내 주셔서 고맙습니다’로 높여야 해요.'],['그럼 잘 있어! 안녕~','할머니께 쓰는 끝인사로는 버릇없어요.']]},
+ {who:'선생님께 쓴 편지',items:['박○○ 선생님께','선생님, 안녕하세요? 저는 4학년 김민지입니다.','리코더를 친절하게 가르쳐 주셔서 감사합니다. 덕분에 연주가 즐거워졌어요.','늘 건강하시길 바랍니다.','2026년 11월 27일','제자 김민지 올림','추신: 다음 음악 시간도 정말 기대돼요!'],
+  traps:[['선생님이 가르쳐 줘서 고마워.','선생님께는 ‘께서 … 주셔서 감사합니다’로 높여야 해요.'],['쌤, 안녕! 나 민지~','선생님께 ‘쌤’, ‘안녕!’은 버릇없어요.']]},
+ {who:'전학 간 친구에게 쓴 편지',items:['보고 싶은 도현이에게','도현아, 안녕? 나 하늘이야. 새 학교는 어때?','네가 없으니까 축구할 때 너무 허전해. 방학 때 꼭 놀러 와!','그럼 다음에 또 편지할게. 잘 지내!','2026년 11월 27일','너의 단짝 하늘이가','추신: 우리 반이 축구 대회에서 이겼어!'],
+  traps:[['도현 님, 안녕하십니까? 저는 하늘이옵니다.','친한 친구에게 이렇게 딱딱한 말은 어색해요.'],['이만 줄이겠습니다. 안녕히 계십시오.','친구에게 쓰는 끝인사로는 너무 딱딱해요.']]},
+ {who:'경비 아저씨께 쓴 편지',items:['고마운 경비 아저씨께','아저씨, 안녕하세요? 저는 102동에 사는 이준호입니다.','추운 날에도 눈을 치워 주셔서 감사합니다. 덕분에 넘어지지 않았어요.','감기 조심하시고 늘 건강하세요.','2026년 12월 3일','4학년 이준호 올림','추신: 내일 따뜻한 귤을 갖다 드릴게요!'],
+  traps:[['아저씨가 눈 치워 줘서 고마워.','어른께는 ‘께서 … 주셔서 감사합니다’!'],['경비야, 안녕? 반가워!','어른을 ‘-야’로 부르면 안 돼요.']]},
+ {who:'사촌 동생에게 쓴 편지',items:['귀여운 사촌 동생 서아에게','서아야, 안녕? 나 사촌 하늘이야.','생일 축하해! 선물로 보낸 색연필로 예쁜 그림 그려 봐.','다음에 만나면 같이 놀자. 안녕!','2026년 11월 27일','사촌 하늘이가','추신: 그림 다 그리면 나한테도 보여 줘!'],
+  traps:[['서아 님, 생신을 축하드립니다.','어린 동생에게 ‘님’, ‘생신’은 어색해요.'],['그럼 안녕히 계십시오.','동생에게는 너무 딱딱한 끝인사예요.']]},
+ {who:'소방관 아저씨께 쓴 편지',items:['용감한 소방관 아저씨께','소방관 아저씨, 안녕하세요? 저는 4학년 박지호입니다.','소화기 쓰는 법을 친절하게 알려 주셔서 감사합니다.','늘 안전하게 일하세요. 안녕히 계세요.','2026년 12월 5일','박지호 올림','추신: 저도 커서 소방관이 되고 싶어요!'],
+  traps:[['아저씨가 알려 줘서 고마워.','어른께는 ‘알려 주셔서 감사합니다’!'],['그럼 수고해~ 안녕!','어른께 ‘수고해’는 버릇없게 들려요.']]}
+];
+function buildG1(){
+ const L=shuffle(LETTERS);
+ const mk=(l,o)=>({name:'',who:l.who,items:l.items,traps:o.traps?l.traps:[],labels:!!o.labels,long:true,shuffle:!!o.shuffle,hint:o.hint});
+ return [
+  {name:'1단계 · 편지 조각 이름',hint:'카드를 터치해 고르고, 편지지 칸을 터치! 끌어서 넣어도 돼요.',labels:false,long:false,items:PARTS.slice(0,6),traps:[]},
+  {name:'2단계 · 추신까지 7조각',hint:'추신이 추가됐어요! 추신은 어디에 올까?',labels:false,long:false,items:PARTS,traps:[]},
+  {...mk(L[0],{labels:1}),name:'3단계 · 문장 조립 ('+L[0].who+')',hint:'칸 이름을 보고 알맞은 문장을 넣어요.'},
+  {...mk(L[1],{}),name:'4단계 · 칸 이름 없이 ('+L[1].who+')',hint:'이제 칸 이름이 없어요. 문장을 잘 읽어 봐요!'},
+  {...mk(L[2],{traps:1}),name:'5단계 · 함정 카드 ('+L[2].who+')',hint:'높임 표현이 틀린 함정 카드 2장은 반송함으로!'},
+  {...mk(L[3],{traps:1,shuffle:1}),name:'6단계 · 보스! ('+L[3].who+')',hint:'함정 카드 + 한 장 넣을 때마다 남은 카드가 빙글 섞여요!'}
+ ];
+}
+let g1={};
+function startG1(){g1={stages:buildG1(),lv:0,score:0,combo:0,maxc:0,starsSum:0,missAll:0};show('s1');loadG1()}
+function loadG1(){
+ const L=g1.stages[g1.lv];Object.assign(g1,{filled:0,n:L.items.length,trapsLeft:L.traps.length,miss:0,sel:null});
+ $('#g1t').textContent=L.name;$('#g1b').textContent=L.hint;prog('#g1p',g1.stages.length,g1.lv);
+ const pile=$('#pile');pile.className='pile'+(L.long?' long':'');
+ const cards=[...L.items.map((t,i)=>({t,i})),...L.traps.map((t,k)=>({t:t[0],i:-1,k}))];
+ pile.innerHTML=shuffle(cards).map((o,n)=>`<div class="piece" style="animation-delay:${n*.06}s" data-i="${o.i}" ${o.i<0?`data-k="${o.k}"`:''}>${esc(o.t)}</div>`).join('');
+ $('#bin').classList.toggle('on',L.traps.length>0);
+ $('#paper').innerHTML=L.items.map((t,i)=>`<div class="slot${ALIGN[i]?' r':''}" data-s="${i}"><span class="n">${i+1}</span><span class="hint">${L.labels?PARTS[i]:'?'}</span></div>`).join('');
+ $$('#pile .piece').forEach(bindDrag);
+ $$('#paper .slot').forEach(s=>s.onclick=()=>{if(g1.sel)tryPlace(g1.sel,+s.dataset.s)});
+ $('#bin').onclick=()=>{if(g1.sel)tryPlace(g1.sel,'bin')};
+ updG1();
+ if(g1.lv===0||L.traps.length||L.shuffle||g1.lv===1){openModal(`<h3>${esc(L.name)}</h3><p class="q">${esc(L.hint)}<br>시간 제한은 없어요. 천천히, 정확하게! 5콤보면 🔥피버 타임(점수 2배).</p><div class="row"><button class="big-b" id="go">시작! 🚀</button></div>`);$('#go').onclick=closeModal}
+}
+function mixPile(){const pile=$('#pile');const live=$$('#pile .piece:not(.used)');if(live.length<2)return;shuffle(live).forEach(p=>{pile.append(p);p.classList.remove('mix');void p.offsetWidth;p.classList.add('mix')})}
+function updG1(){$('#g1s').textContent='⭐ '+g1.score;$('#g1c').textContent='콤보 '+g1.combo}
+function select(p){if(g1.sel===p){p.classList.remove('sel');g1.sel=null}else{g1.sel?.classList.remove('sel');p.classList.add('sel');g1.sel=p;sfx.pick()}$$('#paper .slot').forEach(s=>s.classList.toggle('ready',!!g1.sel&&!s.classList.contains('ok')))}
+function good(el,pts,label){g1.combo++;g1.maxc=Math.max(g1.maxc,g1.combo);fever.check(g1.combo);if(g1.combo>=10)award('combo10');pts*=fever.mul();g1.score+=pts;const[x,y]=center(el);burst(x,y,28);floatTxt(label||('+'+pts),x,y);sfx.ok(g1.combo);comboTxt(g1.combo);buzz(30)}
+function bad(el,piece,msg){g1.combo=0;g1.miss++;g1.missAll++;fever.end();sfx.bad();buzz([80,40,80]);flash(true);el.classList.add('bad');shakeEl(el);shakeEl(piece);toast(msg,2800);setTimeout(()=>el.classList.remove('bad'),600)}
+function tryPlace(piece,target){
+ const i=+piece.dataset.i,L=g1.stages[g1.lv];
+ piece.classList.remove('sel');g1.sel=null;$$('#paper .slot').forEach(s=>s.classList.remove('ready'));
+ if(target==='bin'){
+  const bin=$('#bin');
+  if(i<0){g1.trapsLeft--;piece.classList.add('used');bin.classList.remove('gulp');void bin.offsetWidth;bin.classList.add('gulp');sfx.bin();good(bin,150,'반송 완료!');toast('✅ '+L.traps[+piece.dataset.k][1]);if(g1.trapsLeft===0)award('trap')}
+  else bad(bin,piece,'앗! 이 조각은 편지에 꼭 필요한 ‘'+PARTS[i]+'’이에요.');
+ }else{
+  const slot=$(`#paper .slot[data-s="${target}"]`);if(!slot||slot.classList.contains('ok'))return;
+  if(i<0)bad(slot,piece,'함정 카드! '+L.traps[+piece.dataset.k][1]);
+  else if(i===target){g1.filled++;slot.classList.add('ok');slot.innerHTML=`<span class="n">${i+1}</span><span class="txt">${esc(L.items[i])}</span>`;piece.classList.add('used');good(slot,100+g1.combo*20);if(L.shuffle)mixPile()}
+  else bad(slot,piece,`이 조각은 ‘${PARTS[i]}’! ${ORD[i]} 자리예요.`);
+ }
+ updG1();
+ if(g1.filled===g1.n&&g1.trapsLeft===0)setTimeout(clearG1,500);
+}
+function clearG1(){
+ const L=g1.stages[g1.lv];const bonus=g1.miss===0?300:g1.miss<=2?100:0;g1.score+=bonus;updG1();sfx.win();rain();flyEnv();
+ const st=starOf(g1.miss);g1.starsSum+=st;
+ if(g1.lv===0)award('first');if(g1.miss===0)award('perfect');
+ const last=g1.lv===g1.stages.length-1;
+ setTimeout(()=>{
+ if(!last){openModal(`<h3 style="text-align:center">🎉 ${g1.lv+1}단계 통과!</h3>${starsHtml(st)}<p class="q" style="text-align:center">실수 ${g1.miss}번 · 정확도 보너스 +${bonus}점</p><div class="row"><button class="big-b" id="nx">다음 단계로 ➜</button></div>`);$('#nx').onclick=()=>{closeModal();g1.lv++;prog('#g1p',g1.stages.length,g1.lv);loadG1()}}
+ else{
+  award('boss');if(g1.starsSum>=18)award('star18');cleared(1);fever.end();
+  const rank=addHall(1,g1.score,`별 ${g1.starsSum}개`);const today=new Date();
+  openModal(`<div class="cert"><svg class="medal" viewBox="0 0 100 100"><path d="M30 0h16l10 30H40zM70 0H54L44 30h16z" fill="#e63b2e"/><circle cx="50" cy="62" r="32" fill="#ffd23f" stroke="#c99a2e" stroke-width="5"/><text x="50" y="74" text-anchor="middle" font-family="Jua" font-size="30" fill="#a3261c">1등</text></svg><h3>최고의 우체부 임명장</h3><div class="nm">${esc(who())}</div><p>위 어린이는 편지의 짜임을 정확히 알고<br>함정 카드까지 척척 골라내었으므로<br><b>최고의 우체부</b>로 임명합니다.</p><p>⭐ ${g1.score}점 · 별 ${g1.starsSum}/18개 · 실수 ${g1.missAll}번 · 최고 ${g1.maxc}콤보</p><p>${today.getFullYear()}년 ${today.getMonth()+1}월 ${today.getDate()}일 · <b>편지 우체국장</b></p></div>${rank>=0?`<p class="q" style="text-align:center;margin-top:10px">🏆 명예의 전당 ${rank+1}위에 올랐어요!</p>`:''}<div class="row"><button class="big-b" id="re">다시 하기 (새 편지)</button><button class="big-b alt" data-h>처음으로</button></div>`);
+  $('#re').onclick=startG1;$('[data-h]').onclick=goHome;
+ }},700);
+}
+function bindDrag(el){
+ let sx,sy,drag=false,ghost=null,over=null;
+ const targetAt=(x,y)=>document.elementFromPoint(x,y)?.closest('.slot,.bin');
+ el.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY;drag=false;try{el.setPointerCapture(e.pointerId)}catch(_){}});
+ el.addEventListener('pointermove',e=>{if(sx==null)return;if(!drag&&Math.hypot(e.clientX-sx,e.clientY-sy)>10){drag=true;const r=el.getBoundingClientRect();ghost=el.cloneNode(true);ghost.classList.add('ghost');ghost.classList.remove('sel');ghost.style.width=r.width+'px';ghost.dx=sx-r.left;ghost.dy=sy-r.top;document.body.append(ghost);el.style.opacity=.3}
+  if(drag){ghost.style.left=(e.clientX-ghost.dx)+'px';ghost.style.top=(e.clientY-ghost.dy)+'px';const t=targetAt(e.clientX,e.clientY);if(over!==t){over?.classList.remove('over');over=t;t?.classList.add('over')}}});
+ const end=()=>{if(sx==null)return;const wasDrag=drag;sx=null;if(ghost){ghost.remove();ghost=null}el.style.opacity='';over?.classList.remove('over');
+  if(wasDrag){if(over)tryPlace(el,over.classList.contains('bin')?'bin':+over.dataset.s)}else select(el);over=null};
+ el.addEventListener('pointerup',end);el.addEventListener('pointercancel',()=>{sx=null;ghost?.remove();ghost=null;el.style.opacity='';over?.classList.remove('over')});
+}
+
+/* =================== 게임2: 말투 탐정 =================== */
+const PEOPLE=[
+ {n:'교장 선생님',rel:'웃어른 · 우리 학교 어른',to:'존경하는 교장 선생님께',up:1,say:'운동장에 새 놀이기구를 만들어 주셨어요.',
+  f:{skin:'#f6cfa8',hair:'bald',hc:'#ddd',shirt:'#3b4a6b',tie:'#e63b2e',glasses:1,alt:'교장 선생님'},
+  q:[["교장 선생님, 안녕하세요? 저는 4학년 3반 김하늘입니다.",["교장 선생님, 안녕? 나 하늘이야.","‘안녕?’, ‘나’는 친구에게 쓰는 말! 웃어른께는 ‘안녕하세요?’, ‘저’."],["교장아, 잘 지내니? 반가워!","웃어른 뒤에 ‘-아’를 붙이면 아주 버릇없어요."]],
+     ["운동장에 새 놀이기구를 만들어 주셔서 감사합니다.",["놀이기구 만들어 줘서 땡큐! 짱이야.","‘땡큐’, ‘짱’ 같은 말은 웃어른께 쓰지 않아요."],["교장 선생님이 놀이기구를 만들어 줘서 좋았어.","‘이’ → ‘께서’, ‘줘서’ → ‘주셔서’로 높여야 해요."]],
+     ["늘 건강하시길 바랍니다. 안녕히 계세요.",["그럼 안녕~ 또 보자!","친구에게 하는 끝인사예요."],["건강해라. 잘 있어.","‘-해라’는 아랫사람에게 쓰는 말이에요."]]]},
+ {n:'전학 간 단짝 도현',rel:'친구 · 같은 나이',to:'보고 싶은 도현이에게',up:0,say:'도현이가 다른 학교로 전학을 갔어요.',
+  f:{skin:'#f3c79b',hair:'short',hc:'#2b1d12',shirt:'#2f9e6b',alt:'친구 도현'},
+  q:[["도현아, 안녕? 나 하늘이야. 새 학교는 어때?",["도현 님, 안녕하십니까? 저는 김하늘이옵니다.","친한 친구에게 이렇게 딱딱하면 어색해요."],["도현아, 안녕히 계세요?","‘안녕히 계세요’는 헤어질 때 웃어른께 하는 인사예요."]],
+     ["네가 없어서 축구할 때 너무 허전해. 정말 보고 싶다!",["도현 님께서 안 계셔서 매우 허전하옵니다.","친구에게 ‘께서’, ‘계셔서’는 지나친 높임이에요."],["네가 전학 가셔서 슬프십니다.","친구에게 ‘-시-’를 붙이면 이상해요."]],
+     ["방학 때 꼭 만나자! 잘 지내.",["그럼 이만 줄이겠습니다. 안녕히 계십시오.","친구에게는 너무 딱딱한 끝인사예요."],["도현 님, 건강하시길 바랍니다.","친구에게 ‘님’, ‘-시-’는 어색해요."]]]},
+ {n:'일곱 살 사촌 동생 서아',rel:'동생 · 나보다 어림',to:'귀여운 사촌 동생 서아에게',up:0,say:'서아의 생일이에요. 동생이 읽기 쉽게!',
+  f:{skin:'#fbd8b8',hair:'pig',hc:'#5a3420',shirt:'#ff8fb1',alt:'사촌 동생 서아'},
+  q:[["서아야, 안녕? 나 사촌 하늘이야.",["서아 님, 안녕하세요? 저는 하늘이옵니다.","어린 동생에게 높임말은 어색해요."],["야, 서아! 나야, 나.","‘야!’는 무섭게 들려요. 다정하게 이름을 불러요."]],
+     ["생일 축하해! 선물로 보낸 색연필로 예쁜 그림 그려 봐.",["생신 축하드립니다! 선물을 드리오니 받으십시오.","‘생신’, ‘드리다’는 웃어른께 쓰는 말이에요."],["생일이라며? 선물 줄 테니까 알아서 써.","동생 마음이 서운할 수 있는 차가운 말이에요."]],
+     ["다음에 만나면 같이 놀자. 안녕!",["그럼 안녕히 계십시오.","동생에게는 너무 딱딱한 인사예요."],["이만 마치겠습니다. 건강하세요, 서아 님.","동생에게 ‘님’, ‘-세요’는 어색해요."]]]},
+ {n:'아파트 경비 아저씨',rel:'웃어른 · 늘 도와주시는 분',to:'고마운 경비 아저씨께',up:1,say:'눈 오는 날마다 눈을 치워 주셨어요.',
+  f:{skin:'#e9b98d',hair:'short',hc:'#555',shirt:'#2c3e66',hat:'cap',alt:'경비 아저씨'},
+  q:[["아저씨, 안녕하세요? 저는 102동에 사는 김하늘입니다.",["아저씨, 안녕? 나 102동 하늘이.","가족이 아니어도 어른께는 ‘안녕하세요?’, ‘저는’!"],["경비야, 반가워!","어른을 ‘-야’로 부르면 안 돼요."]],
+     ["추운 날에도 눈을 치워 주셔서 정말 감사합니다.",["아저씨가 눈 치워 줘서 고마워.","‘가’ → ‘께서’, ‘줘서 고마워’ → ‘주셔서 감사합니다’."],["눈 치우느라 수고했다.","‘수고했다’는 윗사람이 아랫사람에게 하는 말이에요."]],
+     ["감기 조심하시고 늘 건강하세요.",["감기 조심해라~ 안녕!","‘-해라’는 웃어른께 쓰지 않아요."],["그럼 수고해!","어른께 ‘수고해’는 버릇없게 들려요."]]]},
+ {n:'시골 외할머니',rel:'웃어른 · 우리 가족 어른',to:'사랑하는 외할머니께',up:1,say:'할머니가 김치를 보내 주셨어요. 다음 달은 할머니 생신!',
+  f:{skin:'#f4cba6',hair:'bun',hc:'#cfcfcf',shirt:'#8a5cc2',glasses:1,alt:'외할머니'},
+  q:[["할머니, 그동안 건강히 잘 지내셨어요?",["할머니, 잘 지냈어?","가족이어도 할머니는 웃어른! ‘지내셨어요?’로 높여요."],["할머니야, 밥 먹었니?","‘밥 먹었니’ → ‘진지 잡수셨어요?’가 맞아요."]],
+     ["할머니께서 보내 주신 김치가 정말 맛있었어요.",["할머니가 보낸 김치 맛있었어.","‘가 보낸’ → ‘께서 보내 주신’으로 높여요."],["할머니께서 보내 준 김치 맛있었다.","‘께서’는 썼지만 ‘보내 준’, ‘맛있었다’가 높임이 아니에요."]],
+     ["다음 달 할머니 생신 때 찾아뵐게요. 안녕히 계세요.",["다음 달 할머니 생일 때 보러 갈게. 안녕!","‘생일’ → ‘생신’, ‘보러 갈게’ → ‘찾아뵐게요’."],["할머니 생일 때 만나자. 잘 있어~","친구에게 하는 말투예요."]]]},
+ {n:'작년 담임 선생님',rel:'웃어른 · 고마운 선생님',to:'그리운 최○○ 선생님께',up:1,say:'작년에 수학을 친절하게 가르쳐 주셨어요.',
+  f:{skin:'#f5d0b0',hair:'long',hc:'#3b2a20',shirt:'#e9a23b',alt:'작년 담임 선생님'},
+  q:[["선생님, 안녕하세요? 작년 3학년 2반 하늘이에요.",["쌤, 하이! 나 하늘이~","‘쌤’, ‘하이’는 편지에서 선생님께 쓰지 않아요."],["선생님, 안녕? 잘 지내?","선생님께는 ‘안녕하세요?’, ‘잘 지내셨어요?’."]],
+     ["선생님께서 친절하게 가르쳐 주신 덕분에 수학이 좋아졌어요.",["선생님이 가르쳐 준 덕분에 수학이 좋아졌어.","‘이’ → ‘께서’, ‘준’ → ‘주신’, 끝은 ‘-어요’."],["선생님께서 가르쳐 주신 덕분에 수학이 좋아졌다.","‘좋아졌다’로 끝내면 높임이 빠져요. ‘좋아졌어요’!"]],
+     ["학교에서 뵈면 꼭 인사드릴게요. 건강하세요.",["학교에서 보면 인사할게. 안녕.","‘보면’ → ‘뵈면’, ‘인사할게’ → ‘인사드릴게요’."],["학교에서 뵈면 인사해라.","‘-해라’는 웃어른께 쓰면 안 돼요."]]]},
+ {n:'옆집 할아버지',rel:'웃어른 · 이웃 어른',to:'옆집 할아버지께',up:1,say:'할아버지가 잃어버린 자전거를 찾아 주셨어요.',
+  f:{skin:'#efc49c',hair:'short',hc:'#e0e0e0',shirt:'#5b7f3a',hat:'beret',beard:1,alt:'옆집 할아버지'},
+  q:[["할아버지, 안녕하세요? 옆집에 사는 하늘이예요.",["할아버지, 안녕? 나 옆집 애야.","이웃 어른께도 ‘안녕하세요?’, ‘-예요’로 높여요."],["옆집 할배, 반가워!","‘할배’, ‘반가워’는 어른께 버릇없는 말이에요."]],
+     ["잃어버린 자전거를 찾아 주셔서 정말 감사합니다.",["자전거 찾아 줘서 고마워.","‘줘서 고마워’ → ‘주셔서 감사합니다’."],["할아버지가 자전거를 찾았다. 고맙다.","‘가 찾았다’ → ‘께서 찾아 주셨어요’."]],
+     ["추운 날씨에 감기 조심하세요. 안녕히 계세요.",["감기 걸리지 마. 안녕!","‘마’ → ‘마세요’, 끝인사는 ‘안녕히 계세요’."],["그럼 잘 있어라.","‘-어라’는 아랫사람에게 쓰는 말이에요."]]]},
+ {n:'짝꿍 지아',rel:'친구 · 우리 반 짝꿍',to:'짝꿍 지아에게',up:0,say:'지아가 내 생일에 깜짝 카드를 줬어요.',
+  f:{skin:'#f7d2b3',hair:'long',hc:'#1f1410',shirt:'#3fa9f5',alt:'짝꿍 지아'},
+  q:[["지아야, 안녕? 나 네 짝꿍 하늘이야.",["지아 님, 안녕하십니까?","매일 보는 짝꿍에게 너무 딱딱해요."],["지아 씨, 안녕히 계셨어요?","친구에게 ‘씨’, ‘계셨어요’는 어색해요."]],
+     ["생일 카드 정말 고마워! 책상에 붙여 놨어.",["생일 카드를 주셔서 감사드립니다.","친구에게 ‘주셔서 감사드립니다’는 지나친 높임이에요."],["카드 줘서 땡큐. 됐지?","‘됐지?’는 고마운 마음이 잘 전해지지 않아요."]],
+     ["내일 쉬는 시간에 같이 놀자. 안녕!",["내일 쉬는 시간에 뵙겠습니다.","‘뵙다’는 웃어른께 쓰는 말이에요."],["그럼 이만 줄입니다. 안녕히 가십시오.","친구에게 너무 딱딱한 끝인사예요."]]]},
+ {n:'보건 선생님',rel:'웃어른 · 학교 보건실',to:'고마운 보건 선생님께',up:1,say:'체육 시간에 넘어졌을 때 치료해 주셨어요.',
+  f:{skin:'#f6d2b6',hair:'bun',hc:'#2a1d16',shirt:'#9ad1f5',hat:'nurse',alt:'보건 선생님'},
+  q:[["보건 선생님, 안녕하세요? 저는 4학년 김하늘입니다.",["보건쌤, 안뇽!","‘쌤’, ‘안뇽’은 편지에서 어른께 쓰지 않아요."],["보건 선생님, 안녕? 나 기억나?","‘안녕?’, ‘나’ 대신 ‘안녕하세요?’, ‘저’!"]],
+     ["무릎을 치료해 주셔서 하나도 안 아팠어요. 감사합니다.",["선생님이 밴드 붙여 줘서 안 아팠어.","‘이’ → ‘께서’, ‘줘서’ → ‘주셔서’, 끝은 ‘-어요’."],["치료해 주셔서 감사해라.","‘-해라’는 웃어른께 쓰지 않아요."]],
+     ["선생님도 감기 조심하세요. 안녕히 계세요.",["선생님도 감기 조심해~","‘조심해’ → ‘조심하세요’로 높여요."],["그럼 이만, 바이바이!","‘바이바이’는 친구끼리 하는 인사예요."]]]},
+ {n:'막내 이모',rel:'웃어른 · 우리 가족 어른',to:'사랑하는 막내 이모께',up:1,say:'이모가 생일 선물로 동화책을 보내 주셨어요.',
+  f:{skin:'#f5cfae',hair:'long',hc:'#6b3d22',shirt:'#f28fb0',alt:'막내 이모'},
+  q:[["이모, 그동안 잘 지내셨어요? 저 하늘이에요.",["이모, 잘 지냈냐?","‘-냐’는 아주 버릇없게 들려요."],["이모야, 안녕!","이모는 웃어른! ‘이모야’ 대신 ‘이모’."]],
+     ["이모께서 보내 주신 동화책을 벌써 다 읽었어요.",["이모가 보내 준 책 다 읽었어.","‘가 보내 준’ → ‘께서 보내 주신’, 끝은 ‘-어요’."],["이모께서 보내 주신 책을 다 읽었다.","‘읽었다’로 끝내면 높임이 빠져요. ‘읽었어요’!"]],
+     ["설날에 만나면 꼭 안아 드릴게요. 안녕히 계세요.",["설날에 보자! 안녕~","‘보자’는 친구에게 쓰는 말이에요."],["설날에 안아 줄게. 잘 있어.","‘안아 줄게’ → ‘안아 드릴게요’로 높여요."]]]},
+ {n:'새로 전학 온 친구 유진',rel:'친구 · 새 친구',to:'우리 반 새 친구 유진이에게',up:0,say:'유진이가 우리 반에 새로 전학 왔어요. 환영 편지!',
+  f:{skin:'#f1c9a5',hair:'short',hc:'#3a2617',shirt:'#f4a259',glasses:1,alt:'새 친구 유진'},
+  q:[["유진아, 안녕? 나는 너랑 같은 반 하늘이야.",["유진 씨, 처음 뵙겠습니다.","같은 반 친구에게 ‘씨’, ‘뵙겠습니다’는 어색해요."],["야, 전학생! 나 알아?","‘야, 전학생!’은 친구가 서운할 수 있어요. 이름을 불러 줘요."]],
+     ["우리 반에 온 걸 환영해! 모르는 게 있으면 언제든 물어봐.",["우리 반에 오신 것을 환영합니다.","친구에게 ‘오신’은 지나친 높임이에요."],["뭐 모르면 알아서 해.","새 친구 마음을 생각하지 않은 차가운 말이에요."]],
+     ["내일 점심시간에 같이 놀자. 안녕!",["내일 점심시간에 찾아뵙겠습니다.","‘찾아뵙다’는 웃어른께 쓰는 말이에요."],["그럼 안녕히 계십시오.","친구에게 너무 딱딱한 인사예요."]]]},
+ {n:'두 살 어린 동생 민호',rel:'동생 · 우리 집 막내',to:'사랑하는 동생 민호에게',up:0,say:'동생 민호가 아플 때 내 장난감을 빌려줬어요.',
+  f:{skin:'#fbd6b5',hair:'short',hc:'#4a2c18',shirt:'#7bc96f',alt:'동생 민호'},
+  q:[["민호야, 안녕? 형이야.",["민호 님, 안녕하세요?","동생에게 ‘님’, ‘-세요’는 어색해요."],["민호께, 안녕하십니까?","‘께’는 웃어른께 쓰는 말이에요."]],
+     ["아플 때 장난감 빌려줘서 정말 고마웠어.",["장난감을 빌려주셔서 감사합니다.","동생에게 ‘주셔서 감사합니다’는 지나친 높임이에요."],["장난감 빌려준 건 당연한 거야.","고마운 마음이 전해지지 않는 말이에요."]],
+     ["빨리 나아서 같이 놀자. 안녕!",["어서 쾌차하시길 바랍니다.","‘쾌차하시길’은 웃어른께 쓰는 말이에요."],["아프지 마라. 끝.","‘끝.’은 편지 끝인사로 너무 차가워요."]]]}
+];
+const STEP=['첫인사','전하고 싶은 말','끝인사'];
+const NG2=6;
+let g2={};
+function startG2(){g2={list:shuffle(PEOPLE).slice(0,NG2),p:0,st:0,hearts:5,score:0,combo:0,maxc:0,miss:0,lines:[]};show('s2');
+ openModal(`<h3>🕵️ 말투 탐정 출동!</h3><p class="q">손님 ${NG2}명이 랜덤으로 찾아와요. 모두 ${NG2*3}문제! 시간 제한 없이 천천히 생각해요. 틀리면 하트가 줄어요.</p><div class="row"><button class="big-b" id="go">수사 시작 🔍</button></div>`);
+ $('#go').onclick=()=>{closeModal();loadG2()}}
+function loadG2(){const P=g2.list[g2.p];g2.lines=[];$('#face').innerHTML=face(P.f);$('#guest').className='guest';$('#who').textContent=P.n;$('#rel').textContent=P.rel;$('#bub').textContent=P.say;$('#note').innerHTML='<b>🕵️ 탐정 수첩</b><br>'+(P.up?'이 분은 <u>웃어른</u>이에요. 높임 표현을 찾아봐요!':'이 친구는 <u>친구·동생</u>이에요. 다정한 말이 좋아요!');renderG2()}
+function hearts(){return '❤️'.repeat(Math.max(0,g2.hearts))+'🤍'.repeat(5-Math.max(0,g2.hearts))}
+function stat2(){prog('#g2p',NG2,g2.p);$('#g2h').textContent=hearts();$('#g2s').textContent='⭐ '+g2.score;$('#g2c').textContent='콤보 '+g2.combo}
+function renderG2(){
+ const P=g2.list[g2.p];stat2();
+ $('#steps').innerHTML=STEP.map((s,i)=>`<span class="${i<g2.st?'done':i===g2.st?'now':''}">${i+1}. ${s}</span>`).join('');
+ $('#mini').innerHTML=`<p class="to">${esc(P.to)}</p>`+STEP.map((s,i)=>g2.lines[i]?`<p>${esc(g2.lines[i])}</p>`:`<p class="empty">( ${s} )</p>`).join('');
+ const q=P.q[g2.st];if(!q){$('#choices').innerHTML='';return}
+ const opts=[{t:q[0],ok:1},{t:q[1][0],why:q[1][1]},{t:q[2][0],why:q[2][1]}];
+ $('#choices').innerHTML=shuffle(opts.map((o,i)=>({...o,i}))).map(o=>`<button class="choice" data-c="${o.i}">${esc(o.t)}</button>`).join('');
+ $$('#choices .choice').forEach(b=>b.onclick=()=>pickG2(b,opts));
+}
+function pickG2(b,opts){
+ const P=g2.list[g2.p];const[x,y]=center(b);const o=opts[+b.dataset.c];
+ if(o.ok){g2.combo++;g2.maxc=Math.max(g2.maxc,g2.combo);fever.check(g2.combo);if(g2.combo>=10)award('combo10');
+  const pts=(100+g2.combo*20)*fever.mul();g2.score+=pts;b.classList.add('yes');sfx.ok(g2.combo);burst(x,y,30);floatTxt('+'+pts,x,y);comboTxt(g2.combo);buzz(30);
+  $('#face').innerHTML=face(P.f,'happy');$('#guest').className='guest';void $('#guest').offsetWidth;$('#guest').className='guest happy';$('#note').innerHTML='<b>✔ 정답!</b><br>'+(P.up?'웃어른께 알맞은 높임 표현이에요.':'친구·동생에게 알맞은 다정한 말이에요.');
+  $$('#choices .choice').forEach(c=>c.disabled=true);stat2();
+  g2.lines[g2.st]=P.q[g2.st][0];g2.st++;
+  setTimeout(()=>{$('#face').innerHTML=face(P.f);$('#guest').className='guest';renderG2();if(g2.st>=3)sendLetter()},900);
+ }else{
+  g2.combo=0;fever.end();g2.hearts--;g2.miss++;b.classList.add('no');sfx.bad();flash(true);buzz([80,40,80]);
+  $('#face').innerHTML=face(P.f,'oops');$('#guest').className='guest';void $('#guest').offsetWidth;$('#guest').className='guest oops';
+  $('#note').innerHTML='<b>😳 땡! 왜 틀렸을까?</b><br>'+esc(o.why);stat2();
+  if(g2.hearts<=0)setTimeout(overG2,800);
+ }
+}
+function sendLetter(){
+ flyEnv();sfx.win();rain();const P=g2.list[g2.p];
+ setTimeout(()=>{openModal(`<h3>📮 편지 발송 완료!</h3><p class="q"><b>${esc(P.n)}</b>에게 알맞은 말투로 편지를 보냈어요.</p><div class="mini"><p class="to">${esc(P.to)}</p>${g2.lines.map(l=>`<p>${esc(l)}</p>`).join('')}<p style="text-align:right">${esc(who())} ${P.up?'올림':'씀'}</p></div><div class="row"><button class="big-b" id="nx">${g2.p<NG2-1?'다음 손님 ➜':'결과 보기 🏆'}</button></div>`);
+ $('#nx').onclick=()=>{closeModal();if(g2.p<NG2-1){g2.p++;g2.st=0;loadG2()}else resultG2()}},600);
+}
+function resultG2(){
+ const g=g2.miss<=1?'S':g2.miss<=3?'A':'B';if(g==='S')award('detS');if(g2.miss===0)award('detP');cleared(2);fever.end();
+ const rank=addHall(2,g2.score,g+'등급');
+ const msg={S:'완벽한 말투 탐정! 누구에게나 딱 맞는 말을 골랐어요.',A:'훌륭해요! 조금만 더 관계를 생각하면 S등급!',B:'편지 6통 완성! 웃어른께 쓰는 높임 표현을 다시 살펴봐요.'}[g];
+ rain();sfx.win();
+ openModal(`<div style="text-align:center"><h3>말투 탐정 결과</h3><div class="grade">${g}</div><p class="q">${esc(who())} 탐정 · ⭐ ${g2.score}점 · 틀린 횟수 ${g2.miss}번 · 최고 ${g2.maxc}콤보</p><p>${msg}</p>${rank>=0?`<p class="q">🏆 명예의 전당 ${rank+1}위!</p>`:''}</div><div class="row"><button class="big-b" id="re">다시 하기 (새 손님)</button><button class="big-b alt" data-h>처음으로</button></div>`);
+ $('#re').onclick=startG2;$('[data-h]').onclick=goHome;
+}
+function overG2(){fever.end();openModal(`<div style="text-align:center"><h3>💔 하트가 모두 사라졌어요</h3><p class="q">괜찮아요! 받는 사람이 웃어른인지, 친구인지, 동생인지 먼저 생각해 보고 다시 도전!</p></div><div class="row"><button class="big-b" id="re">다시 도전 💪</button><button class="big-b alt" data-h>처음으로</button></div>`);$('#re').onclick=startG2;$('[data-h]').onclick=goHome}
+
+/* =================== 게임3: 우체국장 검수 =================== */
+const G3=[
+ {t:'할머니께 쓴 석원이 편지',lines:[
+  ['할머니한테','l',{o:['사랑하는 할머니께','할머니야','지석원이가'],w:'웃어른께는 ‘에게·한테’ 대신 ‘께’를 붙여요.'}],
+  ['할머니, 안녕하세요? 저 석원이예요.','i'],
+  ['할머니가 고구마를 보내 줘서 고마워.','i',{o:['할머니, 고구마를 보내 주셔서 고맙습니다.','할머니, 고구마 보내 줘서 진짜 고마워!','할머니가 고구마를 보냈다. 고마웠다.'],w:'‘보내 줘서’ → ‘보내 주셔서’, 웃어른께는 높임 표현!'}],
+  ['텃밭에서 직접 키우셔서 더 맛있었어요.','i'],
+  ['그럼 안녕!','i',{o:['또 편지 보낼게요. 안녕히 계세요.','그럼 잘 있어!','안녕히 가세요.'],w:'할머니께 쓰는 끝인사는 ‘안녕히 계세요’처럼 높여요.'}],
+  ['2026년 11월 27일','r'],['손자 지석원 올림','r']]},
+ {t:'담임 선생님께 쓴 민지 편지',lines:[
+  ['박○○ 선생님께','l'],
+  ['선생님, 안녕하세요? 저는 김민지입니다.','i'],
+  ['선생님이 리코더 가르쳐 줘서 고마워요.','i',{o:['선생님께서 리코더를 가르쳐 주셔서 감사합니다.','선생님이 리코더를 가르쳤어서 고마워.','선생님께서 리코더를 가르쳐서 고맙다.'],w:'‘이’ → ‘께서’, ‘줘서’ → ‘주셔서’로 높여요.'}],
+  ['덕분에 학예회에서 멋지게 연주했어요.','i'],
+  ['늘 건강하시길 바랍니다.','i'],
+  ['','r',{o:['2026년 11월 27일','11월쯤','어제'],w:'끝인사 다음에는 편지를 쓴 날짜를 정확히 써요.'}],
+  ['박○○ 선생님 올림','r',{o:['제자 김민지 올림','박○○ 선생님께','민지야 안녕'],w:'맨 끝에는 받는 사람이 아니라 쓴 사람의 이름을 써요.'}]]},
+ {t:'전학 간 친구에게 쓴 서연이 편지',lines:[
+  ['친구 서연이가','l',{o:['보고 싶은 지우에게','지우 올림','서연이 씀'],w:'편지 맨 처음에는 받는 사람을 써요. 쓴 사람과 자리가 바뀌었어요!'}],
+  ['지우야, 안녕? 나 서연이야. 새 학교는 재미있어?','i'],
+  ['네가 전학 간 뒤로 쉬는 시간이 너무 심심해.','i'],
+  ['그럼 이만 줄이겠습니다. 안녕히 계십시오.','i',{o:['다음에 또 편지할게. 잘 지내!','안녕히 계세요, 지우 님.','이상입니다. 감사합니다.'],w:'친한 친구에게 너무 딱딱한 끝인사는 어색해요.'}],
+  ['2026년 11월 27일','r'],
+  ['보고 싶은 지우에게','r',{o:['친구 서연이가','지우에게','서연 님께'],w:'맨 끝에는 쓴 사람이 와요. 받는 사람과 자리가 바뀌었어요!'}]]},
+ {t:'경비 아저씨께 쓴 준호 편지',lines:[
+  ['고마운 경비 아저씨께','l'],
+  ['아저씨, 안녕? 나 4학년 3반 준호야.','i',{o:['아저씨, 안녕하세요? 저는 4학년 3반 이준호입니다.','아저씨 안녕! 나 준호.','경비야, 안녕하세요?'],w:'어른께 쓰는 첫인사는 ‘안녕하세요?’, ‘저는’으로 높여요.'}],
+  ['매일 아침 교문에서 반갑게 인사해 주셔서 감사합니다.','i'],
+  ['아저씨가 눈 치워 줘서 안 넘어졌어.','i',{o:['아저씨께서 눈을 치워 주셔서 넘어지지 않았어요.','아저씨가 눈 치워서 다행이었다.','아저씨께서 눈을 치워 줘서 고마워.'],w:'‘가’ → ‘께서’, ‘줘서’ → ‘주셔서’, 끝은 ‘-요’로!'}],
+  ['추운 날씨에 감기 조심하세요.','i'],
+  ['2026년 12월 3일','r'],['4학년 이준호 올림','r'],
+  ['추가: 아저씨, 내일 귤 갖다 드릴게요!','l',{o:['추신: 아저씨, 내일 귤 갖다 드릴게요!','끝: 아저씨, 내일 귤 갖다 드릴게요!','제목: 아저씨, 내일 귤 갖다 드릴게요!'],w:'편지를 다 쓰고 덧붙이는 말은 ‘추신’이라고 써요.'}]]},
+ {t:'사촌 동생에게 쓴 도윤이 편지',lines:[
+  ['귀여운 사촌 동생 하준이에게','l'],
+  ['','i',{o:['하준아, 안녕? 나 사촌 형 도윤이야.','하준 님, 안녕하십니까?','하준아, 안녕히 계세요.'],w:'받는 사람 다음에는 첫인사가 와야 해요. 첫인사가 빠졌어요!'}],
+  ['지난번에 하준 님께서 그림을 그려 주셔서 감사합니다.','i',{o:['지난번에 네가 그림을 그려 줘서 정말 고마웠어.','지난번에 하준이께서 그림을 그려 주셨다.','그림 그려 줘서 고맙습니다, 하준 님.'],w:'어린 동생에게는 다정한 예사말이 자연스러워요.'}],
+  ['그림은 내 책상 위에 붙여 놓았어.','i'],
+  ['설날에 만나서 같이 놀자! 안녕.','i'],
+  ['언젠가','r',{o:['2026년 11월 27일','날짜 모름','다음 주쯤'],w:'쓴 날짜는 ‘○○년 ○○월 ○○일’로 정확하게!'}],
+  ['사촌 형 도윤이가','r']]},
+ {t:'소방관 아저씨께 쓴 지호 편지',lines:[
+  ['용감한 소방관 아저씨께','l'],
+  ['소방관 아저씨, 안녕? 나는 4학년 박지호야.','i',{o:['소방관 아저씨, 안녕하세요? 저는 4학년 박지호입니다.','소방관님아, 안녕!','아저씨, 반갑다. 나 지호.'],w:'처음 뵙는 어른께도 ‘안녕하세요?’, ‘저는 … 입니다’.'}],
+  ['소방 안전 교실에서 소화기 쓰는 법을 알려 주셔서 감사합니다.','i'],
+  ['아저씨가 불을 끄는 모습이 정말 멋있었어.','i',{o:['아저씨께서 불을 끄시는 모습이 정말 멋있었어요.','아저씨가 불을 끄신 모습이 멋있었다.','아저씨께서 불 끄는 거 멋있었어.'],w:'‘께서’ + ‘끄시는’ + ‘-어요’, 세 군데 모두 높여야 해요.'}],
+  ['늘 안전하게 일하세요. 안녕히 계세요.','i'],
+  ['','r',{o:['2026년 12월 5일','오늘','12월의 어느 날'],w:'끝인사 다음 줄에 쓴 날짜를 정확히 써요.'}],
+  ['박지호 올림','r']]},
+ {t:'작년 담임 선생님께 쓴 유나 편지',lines:[
+  ['추신: 선생님, 겨울 방학 잘 보내세요!','l',{o:['그리운 최○○ 선생님께','최○○ 선생님 올림','유나가'],w:'추신이 맨 위에 왔어요! 맨 처음은 받는 사람이에요.'}],
+  ['선생님, 안녕하세요? 작년 3학년 2반 이유나예요.','i'],
+  ['선생님 덕분에 수학이 좋아졌어요. 정말 감사합니다.','i'],
+  ['다음에 학교에서 뵈면 꼭 인사드릴게요. 건강하세요.','i'],
+  ['2026년 12월 1일','r'],
+  ['From. 유나','r',{o:['제자 이유나 올림','From. 유나','이유나에게'],w:'쓴 사람은 우리말로, 이름 뒤에 ‘올림·드림’을 붙여요.'}],
+  ['','l',{o:['추신: 선생님, 겨울 방학 잘 보내세요!','처음: 선생님, 겨울 방학 잘 보내세요!','선생님께'],w:'덧붙이는 말은 쓴 사람 다음, 맨 끝에 ‘추신’으로!'}]]},
+ {t:'보건 선생님께 쓴 민우 편지',lines:[
+  ['보건쌤에게','l',{o:['고마운 보건 선생님께','보건쌤아','보건 선생님한테'],w:'선생님께는 ‘쌤’ 대신 ‘선생님’, ‘에게’ 대신 ‘께’!'}],
+  ['선생님, 안녕하세요? 저는 4학년 3반 정민우입니다.','i'],
+  ['선생님이 밴드 붙여 줘서 하나도 안 아팠어.','i',{o:['선생님께서 밴드를 붙여 주셔서 하나도 안 아팠어요.','선생님이 밴드 붙여 주셔서 안 아팠다.','선생님께서 밴드 붙여 줘서 고마워.'],w:'‘께서’ + ‘주셔서’ + ‘-어요’로 끝까지 높여요.'}],
+  ['다음부터는 운동장에서 조심해서 뛸게요.','i'],
+  ['늘 건강하세요. 안녕히 계세요.','i'],
+  ['2026년 11월 30일','r'],
+  ['','r',{o:['4학년 3반 정민우 올림','보건 선생님 올림','민우에게'],w:'날짜 다음에는 쓴 사람! 이름이 빠졌어요.'}]]},
+ {t:'막내 이모께 쓴 수아 편지',lines:[
+  ['사랑하는 막내 이모께','l'],
+  ['이모, 잘 지냈어?','i',{o:['이모, 그동안 잘 지내셨어요?','이모야, 잘 지냈냐?','이모, 잘 지냈지?'],w:'가족이어도 이모는 웃어른! ‘지내셨어요?’로 높여요.'}],
+  ['이모께서 보내 주신 동화책을 벌써 다 읽었어요.','i'],
+  ['제일 재미있었던 건 우주 탐험 이야기예요.','i'],
+  ['','i',{o:['설날에 뵈면 꼭 안아 드릴게요. 안녕히 계세요.','설날에 보자! 안녕~','그럼 끝!'],w:'전하고 싶은 말 다음에는 끝인사! 끝인사가 빠졌어요.'}],
+  ['크리스마스쯤','r',{o:['2026년 12월 20일','크리스마스쯤','겨울'],w:'쓴 날짜는 ‘년·월·일’로 정확하게!'}],
+  ['조카 김수아 올림','r']]},
+ {t:'짝꿍에게 쓴 하늘이 편지',lines:[
+  ['존경하는 지아 님께','l',{o:['내 짝꿍 지아에게','지아 님께 올림','짝꿍 하늘이가'],w:'매일 보는 짝꿍에게는 ‘○○에게’가 자연스러워요.'}],
+  ['지아야, 안녕? 나 네 짝꿍 하늘이야.','i'],
+  ['지아 님께서 지우개를 빌려주셔서 감사합니다.','i',{o:['어제 지우개 빌려줘서 정말 고마웠어!','지아께서 지우개를 빌려주셨다.','지우개를 빌려주셔서 감사드립니다, 지아 님.'],w:'친구에게 ‘께서’, ‘주셔서’는 지나친 높임이에요.'}],
+  ['내일도 같이 재미있게 지내자. 안녕!','i'],
+  ['2026년 11월 27일','r'],
+  ['추신: 내일 같이 그림 그리자!','r',{o:['짝꿍 하늘이가','추신: 내일 같이 그림 그리자!','지아에게'],w:'날짜 다음은 쓴 사람이에요. 추신이 너무 빨리 나왔어요!'}],
+  ['짝꿍 하늘이가','l',{o:['추신: 내일 같이 그림 그리자!','짝꿍 하늘이가','하늘 올림'],w:'추신은 쓴 사람 다음, 맨 끝에 와요.'}]]},
+ {t:'할아버지께 쓴 수아 편지',lines:[
+  ['그리운 할아버지께','l'],
+  ['할아버지, 생일 축하해!','i',{o:['할아버지, 생신 축하드려요!','할아버지, 생일 축하해요!','할아버지, 생일 ㅊㅋ!'],w:'할아버지께는 ‘생일’ 대신 ‘생신’, ‘축하해’ 대신 ‘축하드려요’.'}],
+  ['할아버지가 좋아하는 떡을 보낼게.','i',{o:['할아버지께서 좋아하시는 떡을 보내 드릴게요.','할아버지가 좋아하시는 떡 보낼게.','할아버지께서 좋아하는 떡을 보내 줄게.'],w:'‘께서’, ‘좋아하시는’, ‘보내 드릴게요’ 세 군데를 높여요.'}],
+  ['오래오래 건강하세요. 안녕히 계세요.','i'],
+  ['2026년 12월 10일','r'],
+  ['할아버지 올림','r',{o:['손녀 김수아 올림','할아버지께','수아에게'],w:'쓴 사람에는 편지를 쓴 나의 이름을 써요.'}]]},
+ {t:'동생에게 쓴 형 편지',lines:[
+  ['사랑하는 동생 민호께','l',{o:['사랑하는 동생 민호에게','동생 민호 님께','민호 올림'],w:'‘께’는 웃어른께! 동생에게는 ‘에게’를 써요.'}],
+  ['민호야, 안녕하세요? 형이옵니다.','i',{o:['민호야, 안녕? 형이야.','민호 님, 안녕하십니까?','민호야, 안녕히 계세요.'],w:'동생에게 높임말은 어색해요. 다정한 예사말로!'}],
+  ['아플 때 장난감 빌려줘서 정말 고마웠어.','i'],
+  ['빨리 나아서 같이 놀자. 안녕!','i'],
+  ['어제','r',{o:['2026년 11월 28일','어제','오늘쯤'],w:'쓴 날짜는 ‘년·월·일’로 정확하게!'}],
+  ['너를 사랑하는 형이','r']]}
+];
+const NG3=6;
+const chiefF={skin:'#f1c49a',hair:'short',hc:'#e8e8e8',shirt:'#e63b2e',hat:'post',beard:1,alt:'우체국장'};
+let g3={};
+function startG3(){g3={list:shuffle(G3).slice(0,NG3),s:0,score:0,wrong:0,hints:3,usedHint:0,combo:0,maxc:0};show('s3');
+ openModal(`<h3>🔍 편지 검수 시작!</h3><p class="q">편지 ${NG3}통, 편지마다 숨은 실수 3~4개! 시간 제한은 없어요. 헛짚으면 -30점, 돋보기 찬스는 3번(-50점).</p><div class="row"><button class="big-b" id="go">검수 시작 ✒️</button></div>`);
+ $('#go').onclick=()=>{closeModal();loadG3()}}
+function loadG3(){
+ const S=g3.list[g3.s];g3.found=0;g3.need=S.lines.filter(l=>l[2]).length;g3.stWrong=0;
+ $('#seal').className='seal';stat3();
+ $('#chiefFace').innerHTML=face(chiefF);
+ $('#say').textContent=`“${S.t}”일세. 형식이나 말투가 틀린 곳이 ${g3.need}군데! 이상한 줄을 터치해 보게.`;
+ const big=$('#big');big.style.animation='none';void big.offsetWidth;big.style.animation='';
+ big.innerHTML=S.lines.map((l,i)=>`<button class="ln ${l[1]==='r'?'r':l[1]==='i'?'ind':''} ${l[0]?'':'blank'}" data-l="${i}">${l[0]?esc(l[0]):'⋯⋯⋯ (비어 있음) ⋯⋯⋯'}</button>`).join('');
+ $('#found').innerHTML=Array.from({length:g3.need},(_,i)=>`<b>${i+1}</b>`).join('');
+ $$('#big .ln').forEach(b=>b.onclick=()=>tapLine(b));
+ $('#hint').onclick=useHint;
+}
+function stat3(){prog('#g3p',NG3,g3.s);$('#g3s').textContent='⭐ '+g3.score;$('#g3c').textContent='콤보 '+g3.combo;$('#hint').textContent=`🔍 돋보기 찬스 (${g3.hints})`;$('#hint').disabled=g3.hints<=0}
+function useHint(){if(g3.hints<=0)return;const S=g3.list[g3.s];const idx=S.lines.findIndex((l,i)=>l[2]&&!$(`#big .ln[data-l="${i}"]`).classList.contains('fixed'));if(idx<0)return;g3.hints--;g3.usedHint++;g3.score=Math.max(0,g3.score-50);const b=$(`#big .ln[data-l="${idx}"]`);b.classList.remove('glow');void b.offsetWidth;b.classList.add('glow');sfx.pick();$('#say').textContent='돋보기로 보니… 반짝이는 줄이 수상하군!';stat3()}
+function tapLine(b){
+ const S=g3.list[g3.s],L=S.lines[+b.dataset.l];
+ if(!L[2]){g3.wrong++;g3.stWrong++;g3.combo=0;fever.end();g3.score=Math.max(0,g3.score-30);b.classList.remove('nope');void b.offsetWidth;b.classList.add('nope');sfx.bad();buzz(60);$('#chiefFace').innerHTML=face(chiefF,'oops');$('#say').textContent='흠… 그 줄은 문제없다네. -30점! 다시 살펴보게.';stat3();setTimeout(()=>$('#chiefFace').innerHTML=face(chiefF),900);return}
+ const E=L[2];
+ openModal(`<h3>🔍 어떻게 고칠까?</h3><p class="q">지금 글: <b>${L[0]?esc(L[0]):'(비어 있음)'}</b></p><div class="choices">${shuffle(E.o.map((t,i)=>({t,i}))).map(o=>`<button class="choice" data-c="${o.i}">${esc(o.t)}</button>`).join('')}</div><div class="row"><button class="big-b alt" id="cl">닫기</button></div>`);
+ $('#cl').onclick=closeModal;
+ $$('#sheet .choice').forEach(c=>c.onclick=()=>{
+  if(c.dataset.c==='0'){closeModal();b.textContent=E.o[0];b.classList.remove('blank','glow');b.classList.add('fixed');g3.found++;g3.combo++;g3.maxc=Math.max(g3.maxc,g3.combo);fever.check(g3.combo);if(g3.combo>=10)award('combo10');
+   const pts=(150+g3.combo*20)*fever.mul();g3.score+=pts;const[x,y]=center(b);burst(x,y,36);floatTxt('+'+pts,x,y);sfx.ok(g3.combo);comboTxt(g3.combo);buzz(30);
+   $$('#found b')[g3.found-1].classList.add('on');stat3();
+   $('#chiefFace').innerHTML=face(chiefF,'happy');$('#say').textContent='옳거니! '+E.w;
+   if(g3.found===g3.need)setTimeout(approve,700);
+  }else{g3.wrong++;g3.stWrong++;g3.combo=0;fever.end();g3.score=Math.max(0,g3.score-30);c.classList.add('no');sfx.bad();shakeEl($('#sheet'));buzz([80,40,80]);stat3()}
+ });
+}
+function approve(){
+ sfx.stamp();flash();$('#seal').classList.add('go');shakeEl($('#big'));buzz(120);
+ const bonus=g3.stWrong===0?300:g3.stWrong<=2?100:0;g3.score+=bonus;stat3();
+ const st=starOf(g3.stWrong);
+ setTimeout(()=>{sfx.win();rain();flyEnv();
+  setTimeout(()=>{openModal(`<h3 style="text-align:center">✅ 발송 승인!</h3>${starsHtml(st)}<p class="q" style="text-align:center">헛짚기 ${g3.stWrong}번 · 정확도 보너스 +${bonus}점</p><div class="row"><button class="big-b" id="nx">${g3.s<NG3-1?'다음 편지 ➜':'결과 보기 🏆'}</button></div>`);
+  $('#nx').onclick=()=>{closeModal();nextG3()}},500)},900);
+}
+function nextG3(){if(g3.s<NG3-1){g3.s++;loadG3();return}
+ fever.end();award('inspect');if(g3.wrong===0&&g3.usedHint===0)award('eagle');cleared(3);
+ const rank=addHall(3,g3.score,`헛짚기 ${g3.wrong}`);
+ openModal(`<div class="cert"><svg class="medal" viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#21b26b" stroke="#178a52" stroke-width="5"/><text x="50" y="62" text-anchor="middle" font-family="Jua" font-size="34" fill="#fff">검수</text></svg><h3>명예 검수원 인증서</h3><div class="nm">${esc(who())}</div><p>${NG3}통의 편지에서 숨은 실수를 모두 찾아<br>바르게 고쳤으므로 <b>명예 편지 검수원</b>으로 인정합니다.</p><p>⭐ ${g3.score}점 · 헛짚기 ${g3.wrong}번 · 돋보기 ${g3.usedHint}번 · 최고 ${g3.maxc}콤보</p></div>${rank>=0?`<p class="q" style="text-align:center;margin-top:10px">🏆 명예의 전당 ${rank+1}위!</p>`:''}<div class="row"><button class="big-b" id="re">다시 하기 (새 편지)</button><button class="big-b alt" data-h>처음으로</button></div>`);
+ $('#re').onclick=startG3;$('[data-h]').onclick=goHome}
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&$('#cl'))closeModal()});
+}
+</script>
+</body>
+</html>
